@@ -28,7 +28,11 @@ export default async function AccountPage() {
         <p>Bienvenue, {profile?.full_name || user.email}.</p>
       </div>
 
-      <div className="account-grid">
+      <Link href="/mon-compte/retrait" className="button pickup-account-link">
+  Mes bons de retrait
+</Link>
+
+<div className="account-grid">
         <section className="account-card">
           <UserRound size={25}/>
           <h2>Mes informations</h2>
@@ -55,3 +59,4 @@ export default async function AccountPage() {
     </main>
   );
 }
+

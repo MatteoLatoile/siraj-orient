@@ -30,6 +30,7 @@ export default async function DashboardLayout({
     { label: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
     { label: "Vols", href: "/dashboard/vols", icon: Plane },
     { label: "Commandes", href: "/dashboard/commandes", icon: Package },
+    { label: "Remise des colis", href: "/dashboard/retrait", icon: Package },
     { label: "Planning", href: "/dashboard/planning", icon: CalendarDays },
     { label: "Suivi", href: "/dashboard/suivi", icon: MapPin },
     { label: "Finances", href: "/dashboard/finances", icon: Wallet },
@@ -52,7 +53,7 @@ export default async function DashboardLayout({
 
         <nav className="dash-nav">
           {links.map(({label, href, icon: Icon}) => (
-            ["/dashboard", "/dashboard/vols"].includes(href) ? (
+            ["/dashboard", "/dashboard/vols", "/dashboard/commandes", "/dashboard/retrait"].includes(href) ? (
               <Link key={href} href={href} className="dash-nav-link">
                 <Icon size={19}/>{label}
               </Link>
@@ -88,4 +89,6 @@ export default async function DashboardLayout({
     </div>
   );
 }
+
+
 
