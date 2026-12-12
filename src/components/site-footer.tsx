@@ -17,8 +17,7 @@ export default function SiteFooter() {
 
         <div className="footer-column">
           <h3>Nos services</h3>
-          <Link href="/departures">Prochains départs</Link>
-          <Link href="/reservation">Réserver des kilos</Link>
+          <Link href="/departures">Réserver des kilos</Link>
           <Link href="/tracking">Suivre un envoi</Link>
         </div>
 

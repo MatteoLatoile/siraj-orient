@@ -101,20 +101,30 @@ export default function FinancePage() {
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [group, setGroup] = useState("day");
+  const [preset, setPreset] = useState<number | null>(30);
 
   function applyRange(days: number) {
     const dates = range(days);
 
+    setPreset(days);
     setFrom(dates.from);
     setTo(dates.to);
   }
 
   useEffect(() => {
-    applyRange(30);
+    const timer = window.setTimeout(() => applyRange(30), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (!from || !to) return;
+    if (!from || !to || from > to) {
+      const timer = window.setTimeout(() => {
+        setData(null);
+        setLoading(false);
+        setError("Sélectionnez une période valide.");
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
 
     let active = true;
 
@@ -136,7 +146,7 @@ export default function FinancePage() {
 
         if (error || !data) {
           throw new Error(
-            "Impossible de charger les donnees financieres."
+            "Impossible de charger les données financières."
           );
         }
 
@@ -343,14 +353,14 @@ export default function FinancePage() {
   return (
     <main className={styles.page}>
 
-      <header className={styles.header}>
+      <header className="dash-heading">
         <div>
           <h1>Finances</h1>
           <p>Suivez les encaissements et les ventes de Siraj Orient.</p>
         </div>
 
         <button
-          className={styles.primary}
+          className="dash-primary"
           onClick={exportCsv}
           disabled={
             loading ||
@@ -367,10 +377,10 @@ export default function FinancePage() {
       <section className={styles.filters}>
 
         <div className={styles.presets}>
-          <button onClick={() => applyRange(7)}>7 jours</button>
-          <button onClick={() => applyRange(30)}>30 jours</button>
-          <button onClick={() => applyRange(90)}>90 jours</button>
-          <button onClick={() => applyRange(365)}>12 mois</button>
+          <button aria-pressed={preset === 7} onClick={() => applyRange(7)}>7 jours</button>
+          <button aria-pressed={preset === 30} onClick={() => applyRange(30)}>30 jours</button>
+          <button aria-pressed={preset === 90} onClick={() => applyRange(90)}>90 jours</button>
+          <button aria-pressed={preset === 365} onClick={() => applyRange(365)}>12 mois</button>
         </div>
 
         <div className={styles.dates}>
@@ -380,7 +390,7 @@ export default function FinancePage() {
               type="date"
               value={from}
               max={to || undefined}
-              onChange={e => setFrom(e.target.value)}
+              onChange={e => { setPreset(null); setFrom(e.target.value); }}
             />
           </label>
 
@@ -390,7 +400,7 @@ export default function FinancePage() {
               type="date"
               value={to}
               min={from || undefined}
-              onChange={e => setTo(e.target.value)}
+              onChange={e => { setPreset(null); setTo(e.target.value); }}
             />
           </label>
 
@@ -432,7 +442,7 @@ export default function FinancePage() {
                 icon: Wallet
               },
               {
-                label: "Commandes payees",
+                label: "Commandes payées",
                 value: data.metrics.paid_orders,
                 icon: ShoppingBag
               },
@@ -447,7 +457,7 @@ export default function FinancePage() {
                 icon: TrendingUp
               },
               {
-                label: "Reservations en attente",
+                label: "Réservations en attente",
                 value: data.metrics.pending_orders,
                 icon: Clock3
               }
@@ -474,8 +484,8 @@ export default function FinancePage() {
 
             <div className={styles.cardHeader}>
               <div>
-                <h2>Evolution des encaissements</h2>
-                <p>Montants confirmes, en euros.</p>
+                <h2>Évolution des encaissements</h2>
+                <p>Montants confirmés, en euros.</p>
               </div>
 
               <select
@@ -538,7 +548,7 @@ export default function FinancePage() {
 
               {data.destinations.length === 0 && (
                 <p className={styles.empty}>
-                  Aucun encaissement sur cette periode.
+                  Aucun encaissement sur cette période.
                 </p>
               )}
 
@@ -575,7 +585,7 @@ export default function FinancePage() {
 
               {data.flights.length === 0 && (
                 <p className={styles.empty}>
-                  Aucun vol avec paiement confirme.
+                  Aucun vol avec paiement confirmé.
                 </p>
               )}
 
@@ -643,7 +653,7 @@ export default function FinancePage() {
 
                       <td>
                         <span className={styles.paid}>
-                          Confirme
+                          Confirmé
                         </span>
                       </td>
                     </tr>
@@ -652,7 +662,7 @@ export default function FinancePage() {
                   {data.transactions.length === 0 && (
                     <tr>
                       <td colSpan={4}>
-                        Aucun paiement sur cette periode.
+                        Aucun paiement sur cette période.
                       </td>
                     </tr>
                   )}
@@ -663,8 +673,8 @@ export default function FinancePage() {
           </section>
 
           <p className={styles.notice}>
-            Montants bruts en EUR, avant frais Stripe et fiscalite.
-            Periodes et dates des paiements en UTC.
+            Montants bruts en EUR, avant frais Stripe et fiscalité.
+            Périodes et dates des paiements en UTC.
           </p>
 
         </>

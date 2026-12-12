@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -73,7 +73,8 @@ export default function PlanningPage() {
   }
 
   useEffect(() => {
-    today();
+    const timer = window.setTimeout(today, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -228,7 +229,7 @@ export default function PlanningPage() {
               <ChevronLeft size={20}/>
             </button>
 
-            <button onClick={today}>Aujourd'hui</button>
+            <button onClick={today}>Aujourd’hui</button>
 
             <button onClick={() => changeMonth(1)}
               aria-label="Mois suivant">

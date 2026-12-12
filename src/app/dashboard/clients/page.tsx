@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -47,6 +47,8 @@ const date = (value: string) =>
   new Date(value).toLocaleDateString("fr-FR");
 
 const statuses: Record<string, string> = {
+  confirmed: "Réceptionnée",
+  in_transit: "En transport",
   paid: "Payée",
   pending: "En attente",
   cancelled: "Annulée",
@@ -153,7 +155,7 @@ export default function CustomersPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
+      <header className="dash-heading">
         <div>
           <h1>Clients</h1>
           <p>Retrouvez et gérez votre clientèle.</p>
@@ -180,7 +182,7 @@ export default function CustomersPage() {
           placeholder="Nom, e-mail ou téléphone"
           aria-label="Rechercher un client"
         />
-        <button className={styles.primary}>Rechercher</button>
+        <button className="dash-primary">Rechercher</button>
       </form>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}
@@ -227,7 +229,7 @@ export default function CustomersPage() {
                     <td><strong>{money(customer.spent_cents)}</strong></td>
                     <td>
                       <button
-                        className={styles.secondary}
+                        className="dash-secondary"
                         onClick={() => openCustomer(customer)}
                       >
                         Consulter <ArrowUpRight size={15}/>
@@ -278,7 +280,7 @@ export default function CustomersPage() {
             <div className={styles.drawerHeader}>
               <h2>Fiche client</h2>
               <button
-                className={styles.secondary}
+                className="dash-secondary"
                 onClick={() => setSelected(null)}
                 aria-label="Fermer"
               >
@@ -342,7 +344,7 @@ export default function CustomersPage() {
                         <strong>{order.order_number}</strong>
                         <small>{date(order.created_at)}</small>
                       </div>
-                      <span className={styles.badge}>
+                      <span className={`order-status order-status-${order.status}`}>
                         {statuses[order.status] || "Autre statut"}
                       </span>
                     </div>
@@ -388,7 +390,7 @@ export default function CustomersPage() {
               </>
             )}
 
-            <Link href="/dashboard/commandes" className={styles.primary}>
+            <Link href="/dashboard/commandes" className="dash-primary">
               Gérer les commandes <ArrowUpRight size={17}/>
             </Link>
           </aside>

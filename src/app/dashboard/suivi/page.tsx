@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -107,14 +107,15 @@ export default function ShipmentDashboard() {
   useEffect(() => {
     let active = true;
 
-    const initialFlight = new URLSearchParams(
-      window.location.search
-    ).get("vol");
-
-    if (initialFlight &&
-        /^[0-9a-f-]{36}$/i.test(initialFlight)) {
-      setFlight(initialFlight);
-    }
+    const params = new URLSearchParams(window.location.search);
+    const initialFlight = params.get("vol");
+    const initialTracking = params.get("suivi");
+    const timer = window.setTimeout(() => {
+      if (initialTracking) setSearch(initialTracking.slice(0, 200));
+      if (initialFlight && /^[0-9a-f-]{36}$/i.test(initialFlight)) {
+        setFlight(initialFlight);
+      }
+    }, 0);
 
     async function loadFlights() {
       const result = await createClient()
@@ -129,7 +130,7 @@ export default function ShipmentDashboard() {
 
     void loadFlights();
 
-    return () => { active = false; };
+    return () => { active = false; window.clearTimeout(timer); };
   }, []);
 
   useEffect(() => {
@@ -161,6 +162,7 @@ export default function ShipmentDashboard() {
       } catch {
         if (active) {
           setRows([]);
+          setTotal(0);
           setError("Impossible de charger les envois.");
         }
       } finally {
@@ -212,6 +214,7 @@ export default function ShipmentDashboard() {
       if (error) throw error;
 
       setLocation("");
+      setLoading(true);
       setRevision(value => value + 1);
 
     } catch {
@@ -346,6 +349,7 @@ export default function ShipmentDashboard() {
               <Search size={18}/>
               <input
                 value={search}
+                aria-label="Rechercher un envoi"
                 placeholder="Suivi, commande, nom..."
                 onChange={e => {
                   setSearch(e.target.value);
@@ -355,6 +359,7 @@ export default function ShipmentDashboard() {
             </div>
 
             <select
+              aria-label="Statut de l’envoi"
               value={status}
               onChange={e => {
                 setStatus(e.target.value);
@@ -368,6 +373,7 @@ export default function ShipmentDashboard() {
             </select>
 
             <select
+              aria-label="Vol"
               value={flight}
               onChange={e => {
                 setFlight(e.target.value);
@@ -547,8 +553,10 @@ export default function ShipmentDashboard() {
                 <p>Valeur déclarée : {money(selected.declared_value_cents)}</p>
 
                 <h3><MapPin size={19}/> Historique</h3>
+                <span className={`order-status order-status-${selected.status}`}>{statuses[selected.status] || selected.status}</span>
 
                 <div className="order-timeline">
+                  {!selected.events.length && <p>Aucun événement enregistré.</p>}
                   {selected.events.map(event => (
                     <div className="order-timeline-item" key={event.id}>
                       <span className="timeline-dot"/>

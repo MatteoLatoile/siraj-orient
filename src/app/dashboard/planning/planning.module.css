@@ -1,9 +1,9 @@
-﻿.panel {
+.panel {
   background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 22px;
-  margin-top: 24px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius, 12px);
+  padding: var(--dash-panel-padding);
+  margin-bottom: var(--dash-gap);
 }
 
 .toolbar, .actions, .toolbar h2, .legend, .legend span {
@@ -29,8 +29,8 @@
   justify-content: center;
   padding: 10px;
   background: white;
-  color: #10243e;
-  border: 1px solid #dce4ed;
+  color: var(--dash-ink);
+  border: 1px solid var(--dash-input-border);
   border-radius: 7px;
   cursor: pointer;
 }
@@ -41,7 +41,7 @@
 
 .legend {
   flex-wrap: wrap;
-  color: #64748b;
+  color: var(--dash-muted);
   font-size: 13px;
   margin: 22px 0;
 }
@@ -52,7 +52,7 @@
   border-radius: 50%;
 }
 
-.blue { background: #1948c6; }
+.blue { background: var(--dash-blue); }
 .green { background: #16a34a; }
 
 .calendarScroll {
@@ -63,18 +63,18 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(105px, 1fr));
   min-width: 735px;
-  border-left: 1px solid #e2e8f0;
-  border-top: 1px solid #e2e8f0;
+  border-left: 1px solid var(--dash-border);
+  border-top: 1px solid var(--dash-border);
 }
 
 .weekday, .day, .blank {
-  border-right: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid var(--dash-border);
+  border-bottom: 1px solid var(--dash-border);
 }
 
 .weekday {
   background: #f8fafc;
-  color: #64748b;
+  color: var(--dash-muted);
   text-align: center;
   padding: 12px;
   font-size: 13px;
@@ -94,14 +94,14 @@
   text-align: left;
   cursor: pointer;
   font: inherit;
-  color: #10243e;
+  color: var(--dash-ink);
 }
 
 .day:hover { background: #f8fafc; }
 
 .day.selected {
   background: #f0f4ff;
-  box-shadow: inset 0 0 0 2px #1948c6;
+  box-shadow: inset 0 0 0 2px var(--dash-blue);
 }
 
 .blank { background: #f8fafc; }
@@ -118,7 +118,7 @@
 }
 
 .departure {
-  color: #1948c6;
+  color: var(--dash-blue);
   background: #e6edff;
 }
 
@@ -134,7 +134,7 @@
 }
 
 .day small, .empty {
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .flight {
@@ -150,7 +150,7 @@
 
 .flight small {
   display: block;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 5px;
 }
 
@@ -158,7 +158,7 @@
 
 .time {
   min-width: 70px;
-  color: #1948c6;
+  color: var(--dash-blue);
 }
 
 .time strong { font-size: 23px; }

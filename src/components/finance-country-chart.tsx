@@ -39,26 +39,25 @@ export default function FinanceCountryChart({
     0
   );
 
-  let offset = 0;
-
   const segments = rows.map((row, index) => {
-    const start = offset;
-
-    offset += Number(row.amount_cents) / total * 100;
-
-    return `${colors[index % colors.length]} ${start}% ${offset}%`;
+    const preceding = rows.slice(0, index).reduce(
+      (sum, item) => sum + Number(item.amount_cents), 0
+    );
+    const start = preceding / total * 100;
+    const end = (preceding + Number(row.amount_cents)) / total * 100;
+    return `${colors[index % colors.length]} ${start}% ${end}%`;
   });
 
   return (
     <section className={styles.card}>
 
-      <h2>Repartition par pays</h2>
+      <h2>Répartition par pays</h2>
 
       <p>Encaissements par pays de destination.</p>
 
       {!total ? (
         <div className={styles.empty}>
-          Aucun encaissement sur cette periode.
+          Aucun encaissement sur cette période.
         </div>
       ) : (
         <div className={styles.layout}>

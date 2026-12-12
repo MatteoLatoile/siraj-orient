@@ -1,16 +1,16 @@
-﻿.panel {
-  padding: 24px;
+.panel {
+  padding: var(--dash-panel-padding);
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  margin-bottom: 24px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius, 12px);
+  margin-bottom: var(--dash-gap);
 }
 
 .panel h2, .detail h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #10243e;
+  color: var(--dash-ink);
 }
 
 .panel h2 {
@@ -19,7 +19,7 @@
 }
 
 .panel h2 svg, .detail h3 svg {
-  color: #1948c6;
+  color: var(--dash-blue);
 }
 
 .toolbar {
@@ -35,23 +35,23 @@
 }
 
 .toolbar select, .field input, .field textarea {
-  border: 1px solid #dce3ed;
+  border: 1px solid var(--dash-input-border);
   padding: 12px 14px;
   border-radius: 8px;
   background: white;
-  color: #10243e;
+  color: var(--dash-ink);
   font: inherit;
   min-width: 0;
 }
 
 .field input:focus, .field textarea:focus {
-  outline: 2px solid #1948c633;
-  border-color: #1948c6;
+  outline: 2px solid var(--dash-blue)33;
+  border-color: var(--dash-blue);
 }
 
 .field input[readonly] {
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .exportBar {
@@ -71,7 +71,7 @@
 
 .exportBar small {
   display: block;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 6px;
 }
 
@@ -88,7 +88,7 @@
   margin-bottom: 17px;
   font-size: 14px;
   font-weight: 600;
-  color: #10243e;
+  color: var(--dash-ink);
 }
 
 .detail {
@@ -96,7 +96,7 @@
 }
 
 .detail p {
-  color: #64748b;
+  color: var(--dash-muted);
   overflow-wrap: anywhere;
 }
 
@@ -109,7 +109,7 @@
   padding: 15px;
   border-radius: 8px;
   background: #eaf0ff;
-  color: #1948c6;
+  color: var(--dash-blue);
 }
 
 .success {
@@ -140,7 +140,7 @@
 }
 
 @media print {
-  .screen {
+  .screen:has(+ .printSheet) {
     display: none !important;
   }
 

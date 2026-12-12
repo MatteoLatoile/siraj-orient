@@ -1,23 +1,32 @@
-﻿body:has(.dash-shell) .header,
+body:has(.dash-shell) .header,
 body:has(.dash-shell) .site-footer,
 body:has(.dash-shell) .site-content > footer {
   display: none;
 }
 
 .dash-shell {
+  --dash-ink: #10243e;
+  --dash-blue: #1948c6;
+  --dash-muted: #64748b;
+  --dash-border: #e1e7ef;
+  --dash-input-border: #d6deea;
+  --dash-blue-soft: #edf2ff;
+  --dash-radius: 12px;
+  --dash-panel-padding: 22px;
+  --dash-gap: 20px;
   min-height: 100vh;
   display: flex;
-  background: #f5f7fb;
-  color: #0f2342;
+  background: #f4f6fa;
+  color: var(--dash-ink);
 }
 
 .dash-sidebar {
   width: 245px;
   flex-shrink: 0;
   min-height: 100vh;
-  background: #0f2342;
+  background: #10243e;
   color: white;
-  padding: 25px 16px;
+  padding: 21px 14px;
   display: flex;
   flex-direction: column;
 }
@@ -26,11 +35,11 @@ body:has(.dash-shell) .site-content > footer {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 8px 32px;
+  padding: 0 8px 22px;
 }
 
 .dash-brand img {
-  background: #1746c7;
+  background: var(--dash-blue);
   border-radius: 8px;
   padding: 6px;
   object-fit: contain;
@@ -50,6 +59,8 @@ body:has(.dash-shell) .site-content > footer {
 
 .dash-nav-label {
   font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
   letter-spacing: 1px;
   color: #8fa6c8;
   padding: 10px 12px;
@@ -61,24 +72,20 @@ body:has(.dash-shell) .site-content > footer {
   gap: 5px;
 }
 
-.dash-nav a, .dash-nav span,
+.dash-nav a,
 .dash-sidebar-bottom a {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 13px 12px;
+  padding: 11px 12px;
   font-size: 14px;
   border-radius: 7px;
   color: #c5d3e8;
 }
 
 .dash-nav .dash-nav-active {
-  background: #1746c7;
+  background: var(--dash-blue);
   color: white;
-}
-
-.dash-nav-disabled {
-  opacity: .55;
 }
 
 .dash-sidebar-bottom {
@@ -97,7 +104,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .dash-topbar {
   background: white;
-  border-bottom: 1px solid #e1e7f0;
+  border-bottom: 1px solid var(--dash-border);
   min-height: 74px;
   padding: 15px 30px;
   display: flex;
@@ -114,7 +121,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .dash-user small {
   display: block;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 4px;
   font-size: 12px;
 }
@@ -123,15 +130,15 @@ body:has(.dash-shell) .site-content > footer {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #eaf1ff;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
   display: grid;
   place-items: center;
   font-weight: 700;
 }
 
 .dash-content {
-  padding: 32px;
+  padding: clamp(16px, 2.4vw, 32px);
   max-width: 1600px;
   margin: auto;
 }
@@ -145,28 +152,28 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .dash-heading h1 {
-  font-size: 28px;
+  font-size: 29px;
   font-weight: 700;
 }
 
 .dash-heading p, .dash-date {
   font-size: 14px;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 7px;
 }
 
 .dash-stats {
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 18px;
-  margin-bottom: 22px;
+  gap: var(--dash-gap);
+  margin-bottom: var(--dash-gap);
 }
 
 .dash-stat, .dash-panel {
   background: white;
-  border: 1px solid #e1e7f0;
-  border-radius: 10px;
-  padding: 22px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  padding: var(--dash-panel-padding);
 }
 
 .dash-stat-top {
@@ -174,7 +181,7 @@ body:has(.dash-shell) .site-content > footer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #64748b;
+  color: var(--dash-muted);
   font-size: 13px;
 }
 
@@ -184,8 +191,8 @@ body:has(.dash-shell) .site-content > footer {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: #eaf1ff;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
   flex-shrink: 0;
 }
 
@@ -203,7 +210,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .dash-panel {
-  margin-bottom: 22px;
+  margin-bottom: var(--dash-gap);
 }
 
 .dash-panel h2 {
@@ -213,14 +220,14 @@ body:has(.dash-shell) .site-content > footer {
 
 .dash-panel p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 8px;
 }
 
 .dash-big-number {
   font-size: 38px;
   font-weight: 700;
-  color: #1746c7;
+  color: var(--dash-blue);
   margin: 22px 0;
 }
 
@@ -231,12 +238,12 @@ body:has(.dash-shell) .site-content > footer {
 .dash-progress {
   height: 8px;
   border-radius: 20px;
-  background: #eaf1ff;
+  background: var(--dash-blue-soft);
   overflow: hidden;
 }
 
 .dash-progress > div {
-  background: #1746c7;
+  background: var(--dash-blue);
   height: 100%;
 }
 
@@ -279,7 +286,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .dash-table th {
-  color: #64748b;
+  color: var(--dash-muted);
   font-weight: 500;
 }
 
@@ -304,7 +311,7 @@ body:has(.dash-shell) .site-content > footer {
     overflow-x: auto;
   }
 
-  .dash-nav a, .dash-nav span {
+  .dash-nav a {
     white-space: nowrap;
   }
 
@@ -356,25 +363,25 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .dash-primary {
-  background: #1746c7;
+  background: var(--dash-blue);
   color: white;
-  border: 1px solid #1746c7;
+  border: 1px solid var(--dash-blue);
 }
 
 .dash-primary:hover {
   background: #123aa7;
 }
 
-.dash-primary:disabled,
+.dash-primary:disabled, .dash-secondary:disabled,
 .flight-actions button:disabled {
   opacity: .45;
   cursor: not-allowed;
 }
 
 .dash-secondary {
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   background: white;
-  color: #0f2342;
+  color: var(--dash-ink);
 }
 
 .flight-admin-toolbar {
@@ -389,10 +396,10 @@ body:has(.dash-shell) .site-content > footer {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 7px;
   padding: 10px 13px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .flight-admin-search input {
@@ -404,7 +411,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .flight-admin-toolbar select {
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 7px;
   padding: 10px 14px;
   background: white;
@@ -413,7 +420,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .dash-table td small {
   display: block;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 5px;
 }
 
@@ -438,8 +445,8 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .status-departed {
-  background: #eaf1ff;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
 }
 
 .status-delayed {
@@ -455,7 +462,7 @@ body:has(.dash-shell) .site-content > footer {
 .flight-actions button {
   width: 32px;
   height: 32px;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   background: white;
   border-radius: 6px;
   display: grid;
@@ -464,7 +471,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .flight-actions button:hover {
-  background: #eaf1ff;
+  background: var(--dash-blue-soft);
 }
 
 .flight-modal-overlay {
@@ -492,7 +499,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .flight-modal-heading {
   padding: 24px;
-  border-bottom: 1px solid #e1e7f0;
+  border-bottom: 1px solid var(--dash-border);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -505,7 +512,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .flight-modal-heading p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-top: 6px;
 }
 
@@ -513,7 +520,7 @@ body:has(.dash-shell) .site-content > footer {
   background: transparent;
   border: 0;
   cursor: pointer;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .flight-admin-form {
@@ -542,19 +549,19 @@ body:has(.dash-shell) .site-content > footer {
 .flight-admin-form select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 7px;
   padding: 12px;
   background: #f8fafc;
-  color: #0f2342;
+  color: var(--dash-ink);
   font-size: 14px;
   outline: none;
 }
 
 .flight-admin-form input:focus,
 .flight-admin-form select:focus {
-  border-color: #1746c7;
-  box-shadow: 0 0 0 3px #eaf1ff;
+  border-color: var(--dash-blue);
+  box-shadow: 0 0 0 3px var(--dash-blue-soft);
 }
 
 .flight-admin-form h3 {
@@ -562,21 +569,21 @@ body:has(.dash-shell) .site-content > footer {
   align-items: center;
   gap: 9px;
   font-size: 14px;
-  color: #1746c7;
+  color: var(--dash-blue);
   padding-top: 14px;
-  border-top: 1px solid #e1e7f0;
+  border-top: 1px solid var(--dash-border);
 }
 
 .flight-admin-form small {
   font-size: 11px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .flight-modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  border-top: 1px solid #e1e7f0;
+  border-top: 1px solid var(--dash-border);
   padding-top: 18px;
 }
 
@@ -629,17 +636,17 @@ body:has(.dash-shell) .site-content > footer {
   align-items: flex-start;
   gap: 8px;
   text-align: left;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 9px;
   padding: 15px;
   background: white;
-  color: #0f2342;
+  color: var(--dash-ink);
   cursor: pointer;
   transition: background .2s, border-color .2s;
 }
 
 .pricing-mode-option:hover {
-  border-color: #1746c7;
+  border-color: var(--dash-blue);
   background: #f8faff;
 }
 
@@ -652,8 +659,8 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .pricing-mode-active {
-  border-color: #1746c7;
-  background: #eaf1ff;
+  border-color: var(--dash-blue);
+  background: var(--dash-blue-soft);
 }
 
 .pricing-radio {
@@ -665,7 +672,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .pricing-mode-active .pricing-radio {
-  border: 5px solid #1746c7;
+  border: 5px solid var(--dash-blue);
 }
 
 .package-editor {
@@ -689,7 +696,7 @@ body:has(.dash-shell) .site-content > footer {
 .package-editor-heading p,
 .package-editor-heading span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .package-editor-heading p {
@@ -702,7 +709,7 @@ body:has(.dash-shell) .site-content > footer {
   gap: 14px;
   padding: 18px;
   background: #f8fafc;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 9px;
 }
 
@@ -712,7 +719,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .package-edit-heading strong {
   font-size: 13px;
-  color: #1746c7;
+  color: var(--dash-blue);
 }
 
 .package-edit-heading button {
@@ -733,7 +740,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .package-unit-price {
   font-size: 12px;
-  color: #1746c7;
+  color: var(--dash-blue);
   font-weight: 500;
 }
 
@@ -744,21 +751,21 @@ body:has(.dash-shell) .site-content > footer {
 .package-add-button {
   width: 100%;
   min-height: 45px;
-  border: 1px dashed #1746c7;
+  border: 1px dashed var(--dash-blue);
   background: #f5f8ff;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #1746c7;
+  color: var(--dash-blue);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .package-add-button:hover {
-  background: #eaf1ff;
+  background: var(--dash-blue-soft);
 }
 
 .pricing-capacity-summary {
@@ -767,8 +774,8 @@ body:has(.dash-shell) .site-content > footer {
   gap: 14px;
   padding: 16px;
   border-radius: 8px;
-  background: #eaf1ff;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
 }
 
 .pricing-capacity-summary strong {
@@ -804,12 +811,12 @@ body:has(.dash-shell) .site-content > footer {
 
 .orders-toolbar select,
 .shipment-action input {
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 7px;
   padding: 11px 14px;
   background: white;
   font-size: 13px;
-  color: #0f2342;
+  color: var(--dash-ink);
 }
 
 .orders-toolbar .flight-admin-search {
@@ -858,8 +865,8 @@ body:has(.dash-shell) .site-content > footer {
 .order-status-in_transit,
 .order-status-landed,
 .order-status-ready_for_pickup {
-  background: #eaf1ff;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
 }
 
 .order-status-cancelled,
@@ -873,14 +880,14 @@ body:has(.dash-shell) .site-content > footer {
   place-items: center;
   width: 35px;
   height: 35px;
-  color: #1746c7;
-  background: #f2f6fd;
-  border: 1px solid #dce5f2;
+  color: var(--dash-blue);
+  background: var(--dash-blue-soft);
+  border: 1px solid var(--dash-input-border);
   border-radius: 6px;
 }
 
 .order-view-button:hover {
-  background: #1746c7;
+  background: var(--dash-blue);
   color: white;
 }
 
@@ -891,7 +898,7 @@ body:has(.dash-shell) .site-content > footer {
   gap: 12px;
   margin-top: 20px;
   font-size: 13px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .orders-pagination > div {
@@ -902,7 +909,7 @@ body:has(.dash-shell) .site-content > footer {
 
 .orders-pagination button {
   padding: 7px;
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 5px;
 }
 
@@ -928,7 +935,7 @@ body:has(.dash-shell) .site-content > footer {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #eaf1ff;
+  background: var(--dash-blue-soft);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
@@ -937,19 +944,19 @@ body:has(.dash-shell) .site-content > footer {
 .order-detail-summary small {
   display: block;
   font-size: 12px;
-  color: #64748b;
+  color: var(--dash-muted);
   margin-bottom: 6px;
 }
 
 .order-detail-summary strong {
   font-size: 27px;
   font-weight: 700;
-  color: #1746c7;
+  color: var(--dash-blue);
 }
 
 .order-detail-section {
   padding: 18px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--dash-border);
 }
 
 .order-detail-section h3,
@@ -959,13 +966,13 @@ body:has(.dash-shell) .site-content > footer {
   gap: 10px;
   font-size: 16px;
   font-weight: 600;
-  color: #0f2342;
+  color: var(--dash-ink);
   margin-bottom: 14px;
 }
 
 .order-detail-section h3 svg,
 .order-shipment-card h3 svg {
-  color: #1746c7;
+  color: var(--dash-blue);
 }
 
 .order-detail-section p,
@@ -980,7 +987,7 @@ body:has(.dash-shell) .site-content > footer {
 }
 
 .order-shipment-card {
-  border: 1px solid #dce5f2;
+  border: 1px solid var(--dash-input-border);
   border-radius: 9px;
   padding: 20px;
   margin-top: 22px;
@@ -991,8 +998,8 @@ body:has(.dash-shell) .site-content > footer {
   align-items: center;
   gap: 15px;
   padding: 16px;
-  background: #f2f6fd;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
   border-radius: 7px;
 }
 
@@ -1000,7 +1007,7 @@ body:has(.dash-shell) .site-content > footer {
   display: block;
   margin-top: 5px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .order-item-info {
@@ -1010,21 +1017,21 @@ body:has(.dash-shell) .site-content > footer {
   gap: 10px;
   padding: 15px 0;
   font-size: 13px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--dash-border);
 }
 
 .shipment-details h4 {
   font-size: 14px;
   font-weight: 600;
-  color: #0f2342;
+  color: var(--dash-ink);
   margin: 20px 0 8px;
 }
 
 .tracking-reference {
   border-radius: 5px;
   padding: 12px;
-  background: #f2f6fd;
-  color: #1746c7;
+  background: var(--dash-blue-soft);
+  color: var(--dash-blue);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -1050,7 +1057,7 @@ body:has(.dash-shell) .site-content > footer {
   height: 9px;
   width: 9px;
   border-radius: 50%;
-  background: #1746c7;
+  background: var(--dash-blue);
 }
 
 .order-timeline-item strong {
@@ -1061,12 +1068,12 @@ body:has(.dash-shell) .site-content > footer {
   display: block;
   margin-top: 5px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--dash-muted);
 }
 
 .shipment-action {
   padding-top: 15px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--dash-border);
 }
 
 .shipment-action input {
@@ -1107,4 +1114,115 @@ body:has(.dash-shell) .site-content > footer {
     background: white !important;
     overflow: visible !important;
   }
+}
+
+/* Shared dashboard layout */
+.dash-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dash-sidebar-head {display: flex; align-items: center; justify-content: space-between; gap: 10px;}
+.dash-nav-content {display: flex; flex: 1; flex-direction: column; min-height: 0;}
+.dash-nav-group {display: grid; gap: 4px; margin-bottom: 12px;}
+.dash-nav-label {padding: 8px 12px;}
+.dash-nav-link {transition: background .16s ease, color .16s ease;}
+.dash-nav .dash-nav-active, .dash-nav .dash-nav-active:hover {
+  background: #1948c6;
+  color: white;
+  box-shadow: 0 3px 9px #080f2440;
+}
+.dash-nav-link svg {flex: 0 0 auto;}
+.dash-menu-toggle {display: none; color: white; background: #ffffff12; border: 1px solid #ffffff26; border-radius: 8px; padding: 8px;}
+.dash-sidebar-bottom {padding-top: 18px; border-top: 1px solid #ffffff17;}
+.dash-content {width: 100%; min-width: 0;}
+.dash-topbar {min-height: 66px;}
+.dash-topbar-label {color: var(--dash-muted); font-weight: 500;}
+.dash-user {min-width: 0;}
+.dash-user > div {min-width: 0; overflow-wrap: anywhere;}
+.dash-avatar {flex-shrink: 0;}
+.dash-heading h1 {line-height: 1.2; letter-spacing: -.025em;}
+.dash-stat, .dash-panel {box-shadow: 0 2px 8px #14284a06;}
+.dash-stat > strong {font-variant-numeric: tabular-nums; overflow-wrap: anywhere;}
+.dash-stat-top {min-height: 34px;}
+.dash-panel-heading {gap: 10px; flex-wrap: wrap;}
+.dash-date {display: inline-flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--dash-border); border-radius: 8px; padding: 10px 12px; white-space: nowrap;}
+.dash-text-link {display: inline-flex; align-items: center; gap: 5px; color: var(--dash-blue); font-size: 13px; font-weight: 600;}
+.dash-text-link:hover {text-decoration: underline;}
+.dash-capacity-caption {display: flex; justify-content: space-between; color: var(--dash-muted); font-size: 13px; margin: 0 0 9px; gap: 10px;}
+.dash-capacity-caption strong {color: var(--dash-ink);}
+.dash-quick-actions {display: grid; gap: 8px; margin-top: 16px;}
+.dash-quick-actions a {display: flex; gap: 11px; align-items: center; border: 1px solid var(--dash-border); padding: 12px; border-radius: 8px; font-size: 14px;}
+.dash-quick-actions a span {flex: 1;}
+.dash-quick-actions a svg {color: var(--dash-blue); flex: 0 0 auto;}
+.dash-quick-actions a:hover {background: var(--dash-blue-soft);}
+.dash-table th {background: #f7f9fc; padding: 12px; color: var(--dash-muted); font-weight: 600;}
+.dash-table td {padding: 15px 12px;}
+.dash-table tbody tr:hover {background: #fafbfe;}
+.dash-table tbody tr:last-child td {border-bottom: 0;}
+.dash-table td, .dash-table th {vertical-align: middle;}
+.dash-primary, .dash-secondary {flex-shrink: 0; border-radius: 8px; font-weight: 600; min-height: 42px; white-space: nowrap;}
+.dash-secondary:hover:not(:disabled) {background: var(--dash-blue-soft); color: var(--dash-blue);}
+.flight-admin-search input {width: 100%;}
+.flight-admin-search:focus-within {border-color: var(--dash-blue); box-shadow: 0 0 0 3px var(--dash-blue-soft);}
+.flight-admin-toolbar .flight-admin-search {flex: 1;}
+.flight-admin-toolbar select, .orders-toolbar select {min-height: 42px;}
+.dash-table .flight-actions {align-items: center;}
+.dash-table .flight-actions a {display: inline-flex; align-items: center; min-height: 32px; padding: 5px 10px; background: var(--dash-blue-soft); color: var(--dash-blue); border-radius: 6px;}
+.dash-shell .dash-spin {color: var(--dash-blue);}
+.dash-auth-loading {justify-content: center; align-items: center;}
+.dash-route-loading {display: flex; align-items: center; justify-content: center; min-height: 220px; gap: 12px; color: var(--dash-muted); font-size: 14px;}
+.dash-shell .auth-error {margin: 12px 0; overflow-wrap: anywhere;}
+.dash-shell .scan-panel {max-width: 720px; margin-left: auto; margin-right: auto; padding: 30px;}
+.dash-shell .scan-icon {display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; background: var(--dash-blue-soft); color: var(--dash-blue); margin-bottom: 18px;}
+.dash-shell .scan-panel form {display: grid; gap: 12px; margin-top: 24px;}
+.dash-shell .scan-panel input {width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--dash-input-border); border-radius: 8px;}
+.dash-shell .scan-panel form label {font-size: 13px; font-weight: 600;}
+.dash-shell .pickup-admin > .dash-panel {max-width: 720px; margin-inline: auto;}
+.dash-shell .scan-confirm {margin-top: 16px; width: 100%;}
+.dash-shell .shipment-action {margin-top: 16px;}
+.dash-shell .flight-modal {overscroll-behavior: contain; max-height: 92dvh;}
+
+@media (max-width: 900px) {
+  .dash-shell {--dash-panel-padding: 18px; --dash-gap: 16px;}
+  .dash-sidebar {width: 218px;}
+  .dash-grid {grid-template-columns: 1fr;}
+  .dash-topbar {padding: 13px 18px;}
+}
+@media (max-width: 700px) {
+  .dash-shell {--dash-panel-padding: 15px; --dash-gap: 14px;}
+  .dash-sidebar {position: relative; width: 100%; height: auto; padding: 12px 16px; overflow: visible;}
+  .dash-brand {padding: 0;}
+  .dash-menu-toggle {display: grid; place-items: center;}
+  .dash-nav-content {display: none;}
+  .dash-nav-content.is-open {display: flex; padding-top: 16px;}
+  .dash-nav {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; overflow: visible;}
+  .dash-nav a {white-space: normal; padding: 10px;}
+  .dash-nav-label {padding-inline: 10px;}
+  .dash-nav-group {margin: 0;}
+  .dash-sidebar-bottom {margin-top: 16px; padding-top: 8px;}
+  .dash-topbar-label {display: none;}
+  .dash-topbar {justify-content: flex-end;}
+  .dash-content {padding: 16px;}
+  .dash-heading {margin-bottom: 20px; gap: 12px;}
+  .dash-heading h1 {font-size: 26px;}
+  .dash-date {white-space: normal;}
+  .dash-stats {gap: 10px;}
+  .dash-stat-top {min-height: 0; align-items: flex-start;}
+  .dash-stat-icon {width: 30px; height: 30px;}
+  .dash-stat-icon svg {width: 17px;}
+  .dash-stat > strong {font-size: 23px;}
+  .dash-shell .scan-panel {padding: 20px;}
+  .dash-table {min-width: 490px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-shell .flight-modal, .dash-shell .dash-nav-link {animation: none; transition: none;}
+}
+@media print {
+  body:has([data-siraj-manifest]) .dash-sidebar,
+  body:has([data-siraj-manifest]) .dash-topbar {display: none !important;}
 }

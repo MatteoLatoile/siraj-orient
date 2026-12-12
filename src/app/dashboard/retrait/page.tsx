@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -68,21 +68,14 @@ export default function PickupAdminPage() {
   }
 
   useEffect(() => {
-    const value = new URLSearchParams(
-      window.location.hash.slice(1)
-    ).get("token");
-
-    if (value) {
+    const value = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    if (!value) return;
+    const timer = window.setTimeout(() => {
       setToken(value);
-
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname
-      );
-
+      window.history.replaceState(null, "", window.location.pathname);
       void inspect(value);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   },[]);
 
   async function redeem() {
@@ -141,15 +134,16 @@ export default function PickupAdminPage() {
       <section className="dash-panel scan-panel">
         <div className="scan-icon"><ScanLine size={35}/></div>
         <h2>Vérifier un bon de retrait</h2>
-        <p>Scannez le QR code ou saisissez le code du client.</p>
+        <p>Saisissez le code du client ou ouvrez le lien envoyé par le QR code.</p>
 
         <form onSubmit={e => {
           e.preventDefault();
           void inspect(token);
         }}>
-          <label>Code de retrait</label>
+          <label htmlFor="pickup-code">Code de retrait</label>
 
           <input
+            id="pickup-code"
             type="text"
             value={token}
             maxLength={36}
@@ -232,7 +226,7 @@ export default function PickupAdminPage() {
                   onChange={e => setChecked(e.target.checked)}
                 />
                 <span>
-                  J'ai vérifié le destinataire et remis la totalité des colis.
+                  J’ai vérifié le destinataire et remis la totalité des colis.
                 </span>
               </label>
 

@@ -155,7 +155,7 @@ export default function SettingsPage() {
               </label>
 
               <label className={styles.field}>
-                Pays d'immatriculation
+                Pays d’immatriculation
                 <input maxLength={100} value={business.legal_country}
                   onChange={e => update("legal_country", e.target.value)}/>
               </label>
@@ -174,7 +174,7 @@ export default function SettingsPage() {
             </div>
 
             <label className={styles.field}>
-              Adresse de l'entreprise
+              Adresse de l’entreprise
               <textarea rows={3} maxLength={500}
                 value={business.address}
                 onChange={e => update("address", e.target.value)}/>
@@ -186,7 +186,7 @@ export default function SettingsPage() {
 
             <div className={styles.formGrid}>
               <label className={styles.field}>
-                Numéro d'immatriculation
+                Numéro d’immatriculation
                 <input maxLength={100}
                   value={business.registration_number}
                   onChange={e => update("registration_number", e.target.value)}/>

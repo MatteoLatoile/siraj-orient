@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Search, Package, Plane, UserRound, Phone,
   Mail, X, Eye, LoaderCircle, ArrowRight,
-  Clock3, MapPin, CreditCard, ChevronLeft, ChevronRight
+  CreditCard, ChevronLeft, ChevronRight
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -67,38 +68,22 @@ type Payment = {
 
 const orderStatuses: Record<string, string> = {
   pending: "En attente",
-  paid: "Payee",
-  confirmed: "Colis receptionnes",
+  paid: "Payée",
+  confirmed: "Colis réceptionnés",
   in_transit: "En cours de transport",
-  completed: "Terminee",
-  cancelled: "Annulee",
-  refunded: "Remboursee"
+  completed: "Terminée",
+  cancelled: "Annulée",
+  refunded: "Remboursée"
 };
 
 const shipmentStatuses: Record<string, string> = {
-  awaiting_dropoff: "En attente de depot",
-  received: "Colis receptionne",
+  awaiting_dropoff: "En attente de dépôt",
+  received: "Colis réceptionné",
   in_transit: "En cours de transport",
-  landed: "Arrive a destination",
+  landed: "Arrivé à destination",
   ready_for_pickup: "Disponible au retrait",
   delivered: "Remis au destinataire",
-  cancelled: "Annule"
-};
-
-const nextStatuses: Record<string, string> = {
-  awaiting_dropoff: "received",
-  received: "in_transit",
-  in_transit: "landed",
-  landed: "ready_for_pickup",
-  ready_for_pickup: "delivered"
-};
-
-const nextLabels: Record<string, string> = {
-  received: "Confirmer la reception",
-  in_transit: "Marquer en transport",
-  landed: "Confirmer l'arrivee",
-  ready_for_pickup: "Autoriser le retrait",
-  delivered: "Confirmer la remise"
+  cancelled: "Annulé"
 };
 
 function money(cents: number, currency = "EUR") {
@@ -143,10 +128,8 @@ export default function OrdersPage() {
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [saving, setSaving] = useState("");
   const [error, setError] = useState("");
   const [detailError, setDetailError] = useState("");
-  const [locations, setLocations] = useState<Record<string,string>>({});
 
   const selectedId = selected?.id;
 
@@ -203,7 +186,7 @@ export default function OrdersPage() {
 
     let active = true;
 
-    async function loadDetails() {
+    async function loadDétails() {
       setDetailLoading(true);
       setDetailError("");
 
@@ -255,7 +238,7 @@ export default function OrdersPage() {
       }
     }
 
-    void loadDetails();
+    void loadDétails();
 
     return () => { active = false; };
   }, [selectedId, revision]);
@@ -265,42 +248,7 @@ export default function OrdersPage() {
     setPayment(null);
     setDetailError("");
     setDetailLoading(true);
-    setLocations({});
     setSelected(order);
-  }
-
-  async function advanceShipment(shipment: Shipment) {
-    const next = nextStatuses[shipment.status];
-
-    if (!next || saving) return;
-
-    if (!window.confirm(`${nextLabels[next]} ?`)) return;
-
-    setSaving(shipment.id);
-    setDetailError("");
-
-    try {
-      const { error } = await createClient().rpc(
-        "advance_shipment",
-        {
-          p_shipment_id: shipment.id,
-          p_status: next,
-          p_location: locations[shipment.id] || null
-        }
-      );
-
-      if (error) throw error;
-
-      setRevision(value => value + 1);
-    } catch (err) {
-      setDetailError(
-        typeof err === "object" && err !== null && "message" in err
-          ? String(err.message)
-          : "Impossible de modifier le statut."
-      );
-    } finally {
-      setSaving("");
-    }
   }
 
   return (
@@ -327,7 +275,7 @@ export default function OrdersPage() {
               setPage(0);
             }}
           >
-            <option value="order_number">Reference</option>
+            <option value="order_number">Référence</option>
             <option value="sender_name">Nom du client</option>
           </select>
 
@@ -368,12 +316,12 @@ export default function OrdersPage() {
             <table className="dash-table orders-table">
               <thead>
                 <tr>
-                  <th>Reference</th>
+                  <th>Référence</th>
                   <th>Client</th>
                   <th>Date</th>
                   <th>Montant</th>
                   <th>Statut</th>
-                  <th>Details</th>
+                  <th>Détails</th>
                 </tr>
               </thead>
               <tbody>
@@ -406,7 +354,7 @@ export default function OrdersPage() {
         ) : (
           <div className="dash-empty">
             <Package size={34}/>
-            <strong>Aucune commande trouvee</strong>
+            <strong>Aucune commande trouvée</strong>
           </div>
         )}
 
@@ -416,7 +364,7 @@ export default function OrdersPage() {
             <button
               disabled={page === 0}
               onClick={() => setPage(p => p - 1)}
-              aria-label="Page precedente"
+              aria-label="Page précédente"
             ><ChevronLeft size={18}/></button>
 
             <span>{page + 1} / {Math.max(1,Math.ceil(count/PAGE_SIZE))}</span>
@@ -436,7 +384,7 @@ export default function OrdersPage() {
             className="flight-modal order-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Details de la commande"
+            aria-label="Détails de la commande"
           >
             <div className="flight-modal-heading">
               <div>
@@ -444,7 +392,6 @@ export default function OrdersPage() {
                 <p>{date(selected.created_at)}</p>
               </div>
               <button
-                disabled={Boolean(saving)}
                 onClick={() => setSelected(null)}
                 aria-label="Fermer"
               >
@@ -462,7 +409,7 @@ export default function OrdersPage() {
               </div>
 
               <section className="order-detail-section">
-                <h3><UserRound size={19}/> Expediteur</h3>
+                <h3><UserRound size={19}/> Expéditeur</h3>
                 <p><strong>{selected.sender_name}</strong></p>
                 <p><Mail size={15}/>{selected.sender_email}</p>
                 <p><Phone size={15}/>{selected.sender_phone}</p>
@@ -480,10 +427,10 @@ export default function OrdersPage() {
                     <h3><CreditCard size={19}/> Paiement</h3>
                     <p>
                       {payment?.status === "succeeded"
-                        ? `Paiement recu : ${money(payment.amount_cents,payment.currency)}`
+                        ? `Paiement reçu : ${money(payment.amount_cents,payment.currency)}`
                         : payment?.status === "refunded"
-                          ? "Paiement rembourse"
-                          : "Paiement non confirme"}
+                          ? "Paiement remboursé"
+                          : "Paiement non confirmé"}
                     </p>
                     {payment?.paid_at && <p>{date(payment.paid_at)}</p>}
                   </section>
@@ -503,7 +450,7 @@ export default function OrdersPage() {
                                 {flight.departure_airport} - {flight.arrival_airport}
                               </strong>
                               <small>{flight.airline} · {flight.flight_number}</small>
-                              <small>Depart : {date(flight.departure_at)} (heure de Medine)</small>
+                              <small>Départ : {date(flight.departure_at)} (heure de Médine)</small>
                             </div>
                           </div>
                         )}
@@ -524,15 +471,15 @@ export default function OrdersPage() {
                             <p>{shipment.package_count} colis</p>
                             <p>{shipment.contents_description}</p>
                             <p>
-                              Valeur declaree : {money(shipment.declared_value_cents || 0)}
+                              Valeur déclarée : {money(shipment.declared_value_cents || 0)}
                             </p>
 
-                            <h4>Numero de suivi</h4>
+                            <h4>Numéro de suivi</h4>
                             <div className="tracking-reference">
                               {shipment.tracking_number}
                             </div>
 
-                            <h4>Statut de l'envoi</h4>
+                            <h4>Statut de l’envoi</h4>
                             <span className={`order-status order-status-${shipment.status}`}>
                               {shipmentStatuses[shipment.status]}
                             </span>
@@ -552,29 +499,14 @@ export default function OrdersPage() {
                                 ))}
                             </div>
 
-                            {["paid","confirmed","in_transit"].includes(selected.status)
-                              && shipment.status !== "ready_for_pickup" && nextStatuses[shipment.status] && (
+                            {["paid","confirmed","in_transit","completed"].includes(selected.status) && (
                               <div className="shipment-action">
-                                <label>Lieu (facultatif)</label>
-                                <input
-                                  value={locations[shipment.id] || ""}
-                                  maxLength={200}
-                                  placeholder="Ex. Aeroport CDG"
-                                  onChange={e => setLocations(old => ({
-                                    ...old,
-                                    [shipment.id]:e.target.value
-                                  }))}
-                                />
-                                <button
-                                  className="dash-primary"
-                                  disabled={Boolean(saving)}
-                                  onClick={() => advanceShipment(shipment)}
+                                <Link
+                                  href={`/dashboard/suivi?suivi=${encodeURIComponent(shipment.tracking_number)}`}
+                                  className="dash-secondary"
                                 >
-                                  {saving === shipment.id
-                                    ? <LoaderCircle className="dash-spin" size={18}/>
-                                    : <ArrowRight size={18}/>}
-                                  {nextLabels[nextStatuses[shipment.status]]}
-                                </button>
+                                  Gérer le suivi <ArrowRight size={18}/>
+                                </Link>
                               </div>
                             )}
                           </div>
