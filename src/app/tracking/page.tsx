@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import styles from "./tracking.module.css";
+import FlightMap from "@/components/flight-map";
 
 type TrackingEvent = {
   status: string;
@@ -273,7 +274,14 @@ export default function TrackingPage() {
 
             </article>
 
-            <article className={styles.card}>
+            <FlightMap
+  departureAirport={result.departure_airport}
+  arrivalAirport={result.arrival_airport}
+  departureAt={result.departure_at}
+  arrivalAt={result.arrival_at}
+/>
+
+<article className={styles.card}>
               <h2>Historique de votre envoi</h2>
 
               <div className={styles.timeline}>
