@@ -3389,3 +3389,75 @@ body {
   background: #fef2f2;
   color: #b91c1c !important;
 }
+
+
+/* SIRAJ TRANSPORT POLICY */
+
+.transport-policy-page {
+  color: #112744;
+}
+
+.transport-policy-content {
+  max-width: 920px;
+}
+
+.transport-policy-version {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+.transport-policy-content section {
+  padding: 24px 0;
+  border-top: 1px solid #e1e6ec;
+}
+
+.transport-policy-content h2 {
+  font-size: 21px;
+  margin-bottom: 15px;
+}
+
+.transport-policy-content p,
+.transport-policy-content li {
+  color: #526278;
+  line-height: 1.85;
+  font-size: 15px;
+}
+
+.transport-policy-content ul {
+  padding-left: 24px;
+  list-style: disc;
+}
+
+.transport-policy-content a:not(.button) {
+  color: #1948c6;
+  text-decoration: underline;
+}
+
+.transport-policy-notice {
+  background: #f0f4ff;
+  border: 1px solid #dbe5ff;
+  color: #112744;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.transport-policy-notice p {
+  margin: 8px 0;
+}
+
+.transport-policy-notice a {
+  color: #1948c6;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.transport-footer-link {
+  padding-top: 15px;
+  padding-bottom: 20px;
+  font-size: 13px;
+  text-align: center;
+}

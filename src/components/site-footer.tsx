@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function SiteFooter() {
@@ -39,7 +39,12 @@ export default function SiteFooter() {
         <span>© 2026 Siraj Orient</span>
         <span>L'Orient à votre portée.</span>
       </div>
-    </footer>
+    <div className="container transport-footer-link">
+  <a href="/politique-transport">
+    Politique de transport et marchandises interdites
+  </a>
+</div>
+</footer>
   );
 }
 

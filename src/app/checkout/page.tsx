@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import ReservationPending from "@/components/reservation-pending";
@@ -483,7 +483,23 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <label className="reservation-check">
+          <div className="transport-policy-notice">
+  <strong>Déclaration de transport</strong>
+
+  <p>
+    En cochant la déclaration ci-dessous, vous confirmez
+    avoir lu et accepté notre politique de transport.
+  </p>
+
+  <a
+    href="/politique-transport"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Consulter les marchandises interdites et les conditions de transport
+  </a>
+</div>
+<label className="reservation-check">
             <input name="declaration" type="checkbox" required/>
             <span>
               Je confirme avoir déclaré le contenu de chaque
