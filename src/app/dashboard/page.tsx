@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { Wallet, Package, Weight, Plane, ArrowUpRight } from "lucide-react";
 
 
@@ -58,6 +58,10 @@ export default async function DashboardPage() {
       <div className="dash-heading">
         <div>
           <h1>Vue d'ensemble</h1>
+<a href="/dashboard/finances" className="button">
+  Voir les finances
+</a>
+
           <p>Retrouvez toute votre activité en un seul endroit.</p>
         </div>
         <span className="dash-date">
