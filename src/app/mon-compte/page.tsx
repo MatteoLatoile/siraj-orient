@@ -302,10 +302,13 @@ export default function AccountPage() {
             </div>
           </div>
 
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/proposer" className={styles.secondary}><Plane size={17}/> Mes propositions</Link>
           <button className={styles.secondary} onClick={logout}>
             <LogOut size={17} />
             Deconnexion
           </button>
+          </div>
         </header>
 
         {error && (

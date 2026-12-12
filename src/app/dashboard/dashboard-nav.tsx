@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Plane, Package, CalendarDays, MapPin, Wallet,
-  Users, Settings, ArrowLeft, Menu, X, ScanLine
+  Users, Settings, ArrowLeft, Menu, X, ScanLine, BriefcaseBusiness
 } from "lucide-react";
 
 const groups = [
@@ -15,6 +15,7 @@ const groups = [
     { label: "Planning", href: "/dashboard/planning", icon: CalendarDays },
   ]},
   { label: "Opérations", links: [
+    { label: "Propositions", href: "/dashboard/propositions", icon: BriefcaseBusiness },
     { label: "Vols", href: "/dashboard/vols", icon: Plane },
     { label: "Commandes", href: "/dashboard/commandes", icon: Package },
     { label: "Suivi des envois", href: "/dashboard/suivi", icon: MapPin },

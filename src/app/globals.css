@@ -3496,3 +3496,12 @@ body {
   font-size: 13px;
   text-decoration: underline;
 }
+
+/* Navigation voyageurs */
+@media (min-width: 761px) and (max-width: 1190px) {
+  .nav-links { display: none; }
+  .nav-links.open { display: flex; position: absolute; top: 100%; left: 0; right: 0; background: white; flex-direction: column; align-items: start; gap: 20px; padding: 24px 4%; box-shadow: 0 10px 20px #0001; }
+  .mobile-menu { display: block; }
+  .nav-cta { display: none; }
+}
+@media (min-width: 1191px) { .nav-links { gap: clamp(10px, 1.15vw, 24px); } }

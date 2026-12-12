@@ -11,6 +11,7 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 const links = [
   { href: "/", label: "Accueil" },
   { href: "/departures", label: "Nos départs" },
+  { href: "/proposer", label: "Proposer mes kilos" },
   { href: "/comment-ca-marche", label: "Comment ça marche" },
   { href: "/tracking", label: "Suivre un envoi" },
   { href: "/faq", label: "FAQ" },
