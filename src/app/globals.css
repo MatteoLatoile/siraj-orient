@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -3355,3 +3355,37 @@ body {
   }
 }
 
+
+
+/* SIRAJ FLIGHT STOCK */
+
+.flight-details .flight-stock {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.flight-stock strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.flight-stock-available {
+  background: #edf2ff;
+  color: #1948c6 !important;
+}
+
+.flight-stock-low {
+  background: #fff4df;
+  color: #a16207 !important;
+}
+
+.flight-stock-critical {
+  background: #fef2f2;
+  color: #b91c1c !important;
+}

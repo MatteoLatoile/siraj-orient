@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
@@ -301,7 +301,16 @@ export default function PublicFlights({
 
             <div className="flight-details">
               <span><CalendarDays size={16}/>{f.date}</span>
-              <span><Package size={16}/>{f.weight} kg disponibles</span>
+              <span className={`flight-stock ${
+  Number(f.weight) <= 5
+    ? "flight-stock-critical"
+    : Number(f.weight) <= 15
+      ? "flight-stock-low"
+      : "flight-stock-available"
+}`}>
+  <Package size={19} />
+  <strong>{f.weight} kg restants</strong>
+</span>
             </div>
 
             {f.mode !== "per_kg" && f.packages.length > 0 && (
