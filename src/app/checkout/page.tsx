@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import ReservationPending from "@/components/reservation-pending";
+import TransportDeclarationGate from "@/components/transport-declaration-gate";
 import type { Reservation } from "@/components/reservation-pending";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart, itemTotalCents } from "@/store/cart";
@@ -215,6 +215,20 @@ export default function CheckoutPage() {
         throw new Error("Réponse de réservation invalide.");
       }
 
+      try {
+        await supabase.rpc(
+          "accept_transport_declaration",
+          {
+            p_order_id: data.order_id,
+            p_policy_version: "2026-12-12-v1",
+            p_declaration: form.get("declaration") === "on",
+            p_expected_items: payload
+          }
+        );
+      } catch {
+        // La confirmation sera proposée avant le paiement.
+      }
+
       setReservation(data as Reservation);
 
     } catch (err) {
@@ -241,7 +255,7 @@ export default function CheckoutPage() {
   }
 
   if (reservation && authenticated) {
-    return <ReservationPending reservation={reservation}/>;
+    return <TransportDeclarationGate reservation={reservation}/>;
   }
 
   if (!items.length) {
@@ -502,9 +516,11 @@ export default function CheckoutPage() {
 <label className="reservation-check">
             <input name="declaration" type="checkbox" required/>
             <span>
-              Je confirme avoir déclaré le contenu de chaque
-              envoi et respecter les restrictions aériennes
-              et douanières.
+              Je certifie avoir déclaré exactement et intégralement
+              le contenu de mes colis, ne confier aucune marchandise
+              interdite et accepter la politique de transport de
+              Siraj Orient ainsi que le contrôle du contenu avant
+              sa prise en charge.
             </span>
           </label>
 

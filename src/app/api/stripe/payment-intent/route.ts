@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe/server";
@@ -32,6 +32,31 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
+    const {
+      data: declarationOk,
+      error: declarationError
+    } = await admin.rpc(
+      "verify_transport_declaration",
+      {
+        p_order_id: parsed.data.orderId,
+        p_customer_id: user.id
+      }
+    );
+
+    if (declarationError) {
+      return NextResponse.json(
+        { error: "Impossible de verifier la declaration de transport." },
+        { status: 500 }
+      );
+    }
+
+    if (declarationOk !== true) {
+      return NextResponse.json(
+        { error: "Vous devez accepter la politique de transport avant de payer." },
+        { status: 409 }
+      );
+    }
+
     const stripe = getStripe();
 
     const { data: payment, error } = await admin.rpc(
