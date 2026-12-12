@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, LoaderCircle } from "lucide-react";
+import { Download, LoaderCircle, Share2 } from "lucide-react";
 
 type PickupPass = {
   pickup_token?: string | null;
@@ -21,14 +21,16 @@ export default function PickupPdfButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   if (!pass.pickup_token) return null;
 
-  async function downloadPdf() {
+  async function downloadPdf(share = false) {
     if (busy || !pass.pickup_token) return;
 
     setBusy(true);
     setError("");
+    setNotice("");
 
     try {
       const [{ jsPDF }, { default: QRCode }] = await Promise.all([
@@ -228,7 +230,48 @@ export default function PickupPdfButton({
         "retrait"
       ).replace(/[^a-zA-Z0-9-]/g, "");
 
-      pdf.save(`Siraj-Orient-${reference}.pdf`);
+      const filename = `Siraj-Orient-${reference}.pdf`;
+
+      if (share) {
+        const file = new File(
+          [pdf.output("blob")],
+          filename,
+          { type: "application/pdf" }
+        );
+
+        if (
+          typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [file] })
+        ) {
+          try {
+            await navigator.share({
+              title: "Bon de retrait - Siraj Orient",
+              files: [file]
+            });
+
+            return;
+
+          } catch (error) {
+            if (
+              error instanceof DOMException &&
+              error.name === "AbortError"
+            ) {
+              return;
+            }
+          }
+        }
+
+        pdf.save(filename);
+
+        setNotice(
+          "PDF telecharge. Vous pouvez maintenant l'envoyer sur WhatsApp."
+        );
+
+        return;
+      }
+
+      pdf.save(filename);
 
     } catch {
       setError("Impossible de telecharger le PDF.");
@@ -261,6 +304,35 @@ export default function PickupPdfButton({
           ? "Preparation du PDF..."
           : "Telecharger le bon en PDF"}
       </button>
+
+      <button
+        type="button"
+        onClick={() => void downloadPdf(true)}
+        disabled={busy}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 9,
+          padding: "14px 20px",
+          border: "1px solid #1948c6",
+          borderRadius: 8,
+          background: "white",
+          color: "#1948c6",
+          cursor: busy ? "wait" : "pointer",
+          fontWeight: 600,
+          margin: "8px auto"
+        }}
+      >
+        <Share2 size={18} />
+        Partager le bon de retrait
+      </button>
+
+      {notice && (
+        <p role="status" style={{color: "#15803d", fontSize: 13}}>
+          {notice}
+        </p>
+      )}
 
       {error && (
         <p role="alert" style={{color: "#b91c1c"}}>
