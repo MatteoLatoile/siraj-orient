@@ -5,7 +5,8 @@ import { getStripe } from "@/lib/stripe/server";
 import { z } from "zod";
 
 const schema = z.object({
-  orderId: z.string().uuid()
+  orderId: z.string().uuid(),
+  acceptedTransportPolicy: z.literal(true)
 });
 
 export async function POST(request: Request) {
@@ -32,27 +33,23 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
+
     const {
-      data: declarationOk,
+      data: accepted,
       error: declarationError
-    } = await admin.rpc(
-      "verify_transport_declaration",
+    } = await supabase.rpc(
+      "accept_payment_transport_policy",
       {
         p_order_id: parsed.data.orderId,
-        p_customer_id: user.id
+        p_accepted: parsed.data.acceptedTransportPolicy
       }
     );
 
-    if (declarationError) {
+    if (declarationError || accepted !== true) {
       return NextResponse.json(
-        { error: "Impossible de verifier la declaration de transport." },
-        { status: 500 }
-      );
-    }
-
-    if (declarationOk !== true) {
-      return NextResponse.json(
-        { error: "Vous devez accepter la politique de transport avant de payer." },
+        {
+          error: "Impossible de valider la declaration de transport."
+        },
         { status: 409 }
       );
     }

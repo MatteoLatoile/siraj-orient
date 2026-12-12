@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useRef } from "react";
 import {
@@ -144,6 +144,7 @@ export default function StripePayment({
   orderId: string;
   expiresAt: string;
 }) {
+  const [acceptedTransportPolicy, setAcceptedTransportPolicy] = useState(false);
   const [clientSecret, setClientSecret] = useState("");
   const [amount, setAmount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -152,6 +153,11 @@ export default function StripePayment({
 
   async function prepare() {
     if (lock.current) return;
+
+    if (!acceptedTransportPolicy) {
+      setError("Vous devez accepter la politique de transport.");
+      return;
+    }
 
     if (!stripePromise) {
       setError("Le paiement est actuellement indisponible.");
@@ -173,7 +179,7 @@ export default function StripePayment({
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({ orderId, acceptedTransportPolicy }),
         cache: "no-store"
       });
 
@@ -204,10 +210,40 @@ export default function StripePayment({
     <div className="stripe-payment-panel">
 
       {!clientSecret ? (
-        <button
+        <>
+<div className="transport-payment-acceptance">
+
+  <label className="reservation-check">
+    <input
+      type="checkbox"
+      checked={acceptedTransportPolicy}
+      onChange={e => setAcceptedTransportPolicy(e.target.checked)}
+    />
+
+    <span>
+      <strong>J'accepte la politique de transport.</strong>
+      {" "}Je certifie avoir déclaré intégralement le contenu de
+      mes colis. En cas de dissimulation de marchandises interdites
+      ou illicites, j'assume les conséquences qui me sont imputables.
+      Siraj Orient ne pourra être tenu responsable des conséquences
+      directement causées par cette dissimulation, sous réserve
+      de ses propres obligations légales.
+    </span>
+  </label>
+
+  <a
+    href="/politique-transport"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Lire la politique de transport
+  </a>
+
+</div>
+<button
           className="button stripe-pay-button"
           onClick={prepare}
-          disabled={loading}
+          disabled={!acceptedTransportPolicy || loading}
         >
           {loading
             ? <LoaderCircle className="stripe-spinner" size={19}/>
@@ -219,6 +255,7 @@ export default function StripePayment({
             : "Payer ma commande"
           }
         </button>
+</>
       ) : (
         <>
           <div className="stripe-payment-heading">

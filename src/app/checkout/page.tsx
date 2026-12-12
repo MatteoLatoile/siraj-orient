@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import TransportDeclarationGate from "@/components/transport-declaration-gate";
+import ReservationPending from "@/components/reservation-pending";
 import type { Reservation } from "@/components/reservation-pending";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart, itemTotalCents } from "@/store/cart";
@@ -145,10 +145,7 @@ export default function CheckoutPage() {
 
     const form = new FormData(e.currentTarget);
 
-    if (form.get("declaration") !== "on") {
-      setError("Vous devez accepter la déclaration.");
-      return;
-    }
+    
 
     if (!review) {
       setReview(true);
@@ -215,20 +212,6 @@ export default function CheckoutPage() {
         throw new Error("Réponse de réservation invalide.");
       }
 
-      try {
-        await supabase.rpc(
-          "accept_transport_declaration",
-          {
-            p_order_id: data.order_id,
-            p_policy_version: "2026-12-12-v1",
-            p_declaration: form.get("declaration") === "on",
-            p_expected_items: payload
-          }
-        );
-      } catch {
-        // La confirmation sera proposée avant le paiement.
-      }
-
       setReservation(data as Reservation);
 
     } catch (err) {
@@ -255,7 +238,7 @@ export default function CheckoutPage() {
   }
 
   if (reservation && authenticated) {
-    return <TransportDeclarationGate reservation={reservation}/>;
+    return <ReservationPending reservation={reservation}/>;
   }
 
   if (!items.length) {
@@ -498,31 +481,12 @@ export default function CheckoutPage() {
           </div>
 
           <div className="transport-policy-notice">
-  <strong>Déclaration de transport</strong>
+  En confirmant votre réservation, vous certifiez l'exactitude
+  des informations saisies sur vos colis.
 
-  <p>
-    En cochant la déclaration ci-dessous, vous confirmez
-    avoir lu et accepté notre politique de transport.
-  </p>
-
-  <a
-    href="/politique-transport"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    Consulter les marchandises interdites et les conditions de transport
-  </a>
+  Vous devrez accepter la politique de transport avant le paiement.
 </div>
-<label className="reservation-check">
-            <input name="declaration" type="checkbox" required/>
-            <span>
-              Je certifie avoir déclaré exactement et intégralement
-              le contenu de mes colis, ne confier aucune marchandise
-              interdite et accepter la politique de transport de
-              Siraj Orient ainsi que le contrôle du contenu avant
-              sa prise en charge.
-            </span>
-          </label>
+
 
           {error && (
             <div className="auth-error" role="alert">{error}</div>
