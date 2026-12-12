@@ -1,5 +1,6 @@
 "use client";
 
+import FinanceCountryChart from "@/components/finance-country-chart";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -43,6 +44,12 @@ type Transaction = {
 };
 
 type Finance = {
+  countries: {
+    country: string;
+    amount_cents: number;
+    kilos: number;
+    orders: number;
+  }[];
   metrics: {
     revenue_cents: number;
     paid_orders: number;
@@ -129,7 +136,27 @@ export default function FinancePage() {
           );
         }
 
-        if (active) setData(data as Finance);
+        const {
+          data: countries,
+          error: countryError
+        } = await supabase.rpc(
+          "admin_finance_countries",
+          {
+            p_from: from,
+            p_to: to
+          }
+        );
+
+        if (countryError) {
+          throw new Error("Impossible de charger les statistiques par pays.");
+        }
+
+        if (active) {
+          setData({
+            ...(data as Finance),
+            countries: countries || []
+          });
+        }
 
       } catch (err) {
         if (active) {
@@ -417,6 +444,8 @@ export default function FinancePage() {
             </div>
 
           </section>
+
+          <FinanceCountryChart countries={data.countries} />
 
           <div className={styles.grid}>
 
