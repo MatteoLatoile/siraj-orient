@@ -1,0 +1,307 @@
+.page {
+  min-height: 80vh;
+  background: #f5f7fb;
+  color: #112744;
+}
+
+.hero {
+  text-align: center;
+  padding: 52px 20px;
+  background: #eaf0fa;
+}
+
+.heroIcon {
+  width: 68px;
+  height: 68px;
+  color: #1948c6;
+  background: white;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 43px);
+  margin: 0 0 14px;
+}
+
+.hero p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.search {
+  margin: 25px auto 0;
+  max-width: 670px;
+  display: flex;
+  gap: 10px;
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #d9e0eb;
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+  color: #112744;
+}
+
+.search button {
+  background: #1948c6;
+  color: white;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.search button:disabled {
+  opacity: .65;
+}
+
+.content {
+  max-width: 850px;
+  margin: auto;
+  padding: 32px 18px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  padding: 26px;
+  border: 1px solid #e0e6ef;
+  border-radius: 12px;
+}
+
+.card h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.statusHeader {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.blueIcon,
+.greenIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #edf2ff;
+  color: #1948c6;
+}
+
+.greenIcon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statusText {
+  flex: 1;
+}
+
+.statusText small,
+.reference small,
+.route small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.statusText h2 {
+  margin-top: 6px;
+}
+
+.refresh {
+  background: white;
+  color: #1948c6;
+  border: 1px solid #e0e6ef;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.reference {
+  margin-top: 24px;
+  background: #f3f6fc;
+  border-radius: 8px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+
+.reference strong {
+  font-size: 14px;
+}
+
+.route {
+  margin-top: 22px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #edf2ff;
+  border-radius: 10px;
+}
+
+.route > div:not(.routeLine) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route strong {
+  color: #1948c6;
+  font-size: 28px;
+}
+
+.routeLine {
+  flex: 1;
+  color: #1948c6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.routeLine::before,
+.routeLine::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed #a5b7da;
+}
+
+.delivered {
+  background: #e4f8ed;
+  color: #15803d;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.timeline {
+  margin-top: 26px;
+}
+
+.event {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 35px;
+  bottom: 0;
+  border-left: 1px solid #dce4ef;
+}
+
+.dot {
+  width: 36px;
+  height: 36px;
+  background: #edf2ff;
+  color: #1948c6;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.event strong {
+  font-size: 15px;
+}
+
+.event p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 7px 0 0;
+}
+
+.notice {
+  border-top: 1px solid #e5eaf2;
+  padding-top: 16px;
+  color: #64748b;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.notice svg {
+  flex-shrink: 0;
+}
+
+.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.loading {
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 14px;
+  color: #1948c6;
+}
+
+.spin {
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 550px) {
+  .search {
+    flex-direction: column;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .route {
+    padding: 18px;
+  }
+
+  .statusText h2 {
+    font-size: 17px;
+  }
+
+  .blueIcon,
+  .greenIcon {
+    width: 48px;
+    height: 48px;
+  }
+}
