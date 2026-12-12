@@ -1,5 +1,6 @@
 "use client";
 
+import PickupPdfButton from "@/components/pickup-pdf-button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
@@ -126,7 +127,8 @@ export default function PickupPassesPage() {
 
                     <p>Présentez ce QR code au transporteur.</p>
 
-                    <button
+                    <>
+<button
                       className="outline-button"
                       onClick={async () => {
                         try {
@@ -141,6 +143,8 @@ export default function PickupPassesPage() {
                     >
                       Copier le code de retrait
                     </button>
+<PickupPdfButton pass={pass} />
+</>
 
                     <small>
                       À communiquer uniquement à votre destinataire.
