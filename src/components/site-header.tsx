@@ -1,12 +1,13 @@
-﻿"use client";
+"use client";
 
-import ProfileButton from "@/components/profile-button";
-import CartButton from "@/components/cart-button";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import ProfileButton from "@/components/profile-button";
+import CartButton from "@/components/cart-button";
+import styles from "./site-header.module.css";
 
 const links = [
   { href: "/", label: "Accueil" },
@@ -20,43 +21,32 @@ const links = [
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const close = () => setOpen(false);
 
   return (
-    <header className="header">
-      <div className="container nav">
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+    <header className={`header ${styles.shell}`} onKeyDown={event => { if (event.key === "Escape") close(); }}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.logo} onClick={close} aria-label="Siraj Orient — Accueil">
           <Image src="/logo.png" width={48} height={48} alt="Siraj Orient" priority />
-          <span>SIRAJ<span className="brand-accent">ORIENT</span></span>
         </Link>
 
-        <nav className={open ? "nav-links open" : "nav-links"}>
-          {links.map(link => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={pathname === link.href ? "active-link" : ""}
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav id="site-navigation" aria-label="Navigation principale" className={`${styles.navigation} ${open ? styles.open : ""}`}>
+          {links.map(({href, label}) => {
+            const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? styles.active : undefined} onClick={close}>{label}</Link>;
+          })}
+          <Link href="/departures" className={styles.mobileBooking} onClick={close}>Réserver <ArrowUpRight size={16}/></Link>
         </nav>
 
-        <CartButton /><ProfileButton /><Link href="/departures" className="button nav-cta">
-          Réserver <ArrowUpRight size={17} />
-        </Link>
-
-        <button
-          className="mobile-menu"
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className={styles.actions}>
+          <CartButton />
+          <ProfileButton />
+          <Link href="/departures" className={`button ${styles.booking}`} onClick={close}>Réserver <ArrowUpRight size={17}/></Link>
+          <button className={styles.menu} type="button" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(value => !value)}>
+            {open ? <X size={23}/> : <Menu size={23}/>}
+          </button>
+        </div>
       </div>
     </header>
   );
 }
-
-
