@@ -1,0 +1,174 @@
+﻿.panel {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.panel h2, .detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #10243e;
+}
+
+.panel h2 {
+  font-size: 20px;
+  margin: 0 0 22px;
+}
+
+.panel h2 svg, .detail h3 svg {
+  color: #1948c6;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.toolbar > :first-child {
+  flex: 1;
+  min-width: 200px;
+}
+
+.toolbar select, .field input, .field textarea {
+  border: 1px solid #dce3ed;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: white;
+  color: #10243e;
+  font: inherit;
+  min-width: 0;
+}
+
+.field input:focus, .field textarea:focus {
+  outline: 2px solid #1948c633;
+  border-color: #1948c6;
+}
+
+.field input[readonly] {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.exportBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px;
+  background: #eff4ff;
+  border-radius: 9px;
+  margin-bottom: 20px;
+}
+
+.exportBar > div {
+  flex: 1;
+}
+
+.exportBar small {
+  display: block;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 17px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #10243e;
+}
+
+.detail {
+  padding: 24px;
+}
+
+.detail p {
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.detail h3 {
+  margin-top: 25px;
+  font-size: 17px;
+}
+
+.notice, .success {
+  padding: 15px;
+  border-radius: 8px;
+  background: #eaf0ff;
+  color: #1948c6;
+}
+
+.success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #dcfce7;
+  color: #15803d;
+  margin-bottom: 20px;
+}
+
+.printSheet {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .toolbar select {
+    width: 100%;
+  }
+}
+
+@media print {
+  .screen {
+    display: none !important;
+  }
+
+  .printSheet {
+    display: block;
+    font-size: 11px;
+    color: black;
+    background: white;
+  }
+
+  .printSheet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+
+  .printSheet th, .printSheet td {
+    border: 1px solid #aaa;
+    padding: 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .printSheet tr {
+    break-inside: avoid;
+  }
+
+  .printSheet th {
+    background: #eee;
+  }
+}

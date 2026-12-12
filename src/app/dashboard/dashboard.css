@@ -1090,3 +1090,21 @@ body:has(.dash-shell) .site-content > footer {
   }
 }
 
+
+@media print {
+  body:has([data-siraj-manifest]) .dash-sidebar,
+  body:has([data-siraj-manifest]) .dash-topbar {
+    display: none !important;
+  }
+
+  body:has([data-siraj-manifest]) .dash-shell,
+  body:has([data-siraj-manifest]) .dash-main,
+  body:has([data-siraj-manifest]) .dash-content {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+}

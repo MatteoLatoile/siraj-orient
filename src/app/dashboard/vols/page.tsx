@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { Trash2, Plus, Plane, Pencil, X, Search, CalendarDays, Weight, Euro, LoaderCircle } from "lucide-react";
@@ -43,13 +43,13 @@ type Flight = {
 
 const statuses: Record<string, string> = {
   draft: "Brouillon",
-  scheduled: "Publié",
+  scheduled: "PubliÃ©",
   boarding: "Embarquement",
   departed: "En vol",
-  delayed: "Retardé",
+  delayed: "RetardÃ©",
   landed: "Atterri",
-  completed: "Terminé",
-  cancelled: "Annulé"
+  completed: "TerminÃ©",
+  cancelled: "AnnulÃ©"
 };
 
 function localDate(value: string, timezone: string) {
@@ -136,7 +136,7 @@ function FlightOccupancy({ flight }: { flight: Flight }) {
         fontSize: 12
       }}>
         <span style={{ color: "#64748b" }}>
-          Payés
+          PayÃ©s
         </span>
         <strong style={{
           textAlign: "right",
@@ -146,7 +146,7 @@ function FlightOccupancy({ flight }: { flight: Flight }) {
         </strong>
 
         <span style={{ color: "#64748b" }}>
-          En réservation
+          En rÃ©servation
         </span>
         <strong style={{
           textAlign: "right",
@@ -158,7 +158,7 @@ function FlightOccupancy({ flight }: { flight: Flight }) {
         {other > 0 && (
           <>
             <span style={{ color: "#64748b" }}>
-              Autres kilos bloqués
+              Autres kilos bloquÃ©s
             </span>
             <strong style={{ textAlign: "right" }}>
               {other} kg
@@ -179,7 +179,7 @@ function FlightOccupancy({ flight }: { flight: Flight }) {
 
       {(sold + pending > reserved || reserved > capacity) && (
         <small style={{ color: "#b91c1c" }}>
-          Écart de stock à vérifier
+          Ã‰cart de stock Ã  vÃ©rifier
         </small>
       )}
     </div>
@@ -306,25 +306,25 @@ export default function FlightsPage() {
       const status = String(form.get("status"));
 
       if (origin === destination) {
-        throw new Error("Les deux aéroports doivent être différents.");
+        throw new Error("Les deux aÃ©roports doivent Ãªtre diffÃ©rents.");
       }
 
       if (Date.parse(arrival) <= Date.parse(departure)) {
-        throw new Error("L'arrivée doit être postérieure au départ.");
+        throw new Error("L'arrivÃ©e doit Ãªtre postÃ©rieure au dÃ©part.");
       }
 
       if (status === "scheduled" && Date.parse(departure) <= Date.now()) {
-        throw new Error("Le départ doit être dans le futur.");
+        throw new Error("Le dÃ©part doit Ãªtre dans le futur.");
       }
 
       if (!Number.isInteger(capacity) || capacity < 1 ||
           capacity < (editing?.reserved_kg || 0)) {
-        throw new Error("Capacité de bagages invalide.");
+        throw new Error("CapacitÃ© de bagages invalide.");
       }
 
       if (pricingMode !== "packages" &&
           (price === null || !Number.isSafeInteger(price) || price < 1)) {
-        throw new Error("Le prix au kilo doit être positif.");
+        throw new Error("Le prix au kilo doit Ãªtre positif.");
       }
 
       if (pricingMode !== "per_kg") {
@@ -339,7 +339,7 @@ export default function FlightsPage() {
 
           if (!Number.isInteger(p.weight_kg) ||
               p.weight_kg < 1 || p.weight_kg > capacity) {
-            throw new Error("Le poids d'un forfait doit respecter la capacité du vol.");
+            throw new Error("Le poids d'un forfait doit respecter la capacitÃ© du vol.");
           }
 
           if (!Number.isSafeInteger(p.price_cents) || p.price_cents < 1) {
@@ -391,7 +391,7 @@ export default function FlightsPage() {
 
   async function cancelFlight(flight: Flight) {
     if (flight.reserved_kg > 0) {
-      setError("Ce vol contient des réservations. Traitez les commandes avant son annulation.");
+      setError("Ce vol contient des rÃ©servations. Traitez les commandes avant son annulation.");
       return;
     }
 
@@ -424,7 +424,7 @@ export default function FlightsPage() {
       <div className="dash-heading">
         <div>
           <h1>Gestion des vols</h1>
-          <p>Organisez vos départs et vos capacités de transport.</p>
+          <p>Organisez vos dÃ©parts et vos capacitÃ©s de transport.</p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button
@@ -443,9 +443,9 @@ export default function FlightsPage() {
       <div className="dash-stats">
         {[
           ["Total des vols", flights.length],
-          ["Vols publiés", flights.filter(f => f.status === "scheduled").length],
+          ["Vols publiÃ©s", flights.filter(f => f.status === "scheduled").length],
           ["Kilos disponibles", flights.filter(f => f.status === "scheduled" && Date.parse(f.departure_at) > Date.now()).reduce((s,f) => s + f.capacity_kg - f.reserved_kg,0) + " kg"],
-          ["Kilos réservés", flights.reduce((s,f) => s + f.reserved_kg,0) + " kg"]
+          ["Kilos rÃ©servÃ©s", flights.reduce((s,f) => s + f.reserved_kg,0) + " kg"]
         ].map(([label,value]) => (
           <article className="dash-stat" key={label}>
             <div className="dash-stat-top">{label}</div>
@@ -479,8 +479,8 @@ export default function FlightsPage() {
                 <tr>
                   <th>Vol</th>
                   <th>Trajet</th>
-                  <th>Départ</th>
-                  <th>Arrivée</th>
+                  <th>DÃ©part</th>
+                  <th>ArrivÃ©e</th>
                   <th>Remplissage</th><th>Encaissements</th>
                   <th>Tarification</th>
                   <th>Statut</th>
@@ -508,7 +508,7 @@ export default function FlightsPage() {
                     </td>
                     <td>
   {f.pricing_mode !== "packages" && f.price_per_kg_cents !== null && (
-    <strong>{(f.price_per_kg_cents / 100).toFixed(2)} €/kg</strong>
+    <strong>{(f.price_per_kg_cents / 100).toFixed(2)} â‚¬/kg</strong>
   )}
   {f.pricing_mode !== "per_kg" && (
     <small>{(f.flight_packages || []).filter(p => p.active).length} forfait(s)</small>
@@ -517,6 +517,18 @@ export default function FlightsPage() {
                     <td><span className={`flight-status status-${f.status}`}>{statuses[f.status]}</span></td>
                     <td>
                       <div className="flight-actions">
+                        <a
+                          href={`/dashboard/suivi?vol=${encodeURIComponent(f.id)}`}
+                          title="Liste des envois"
+                          style={{
+                            color: "#1948c6",
+                            fontSize: 12,
+                            fontWeight: 600,
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          Envois
+                        </a>
                         <button title="Modifier" aria-label="Modifier le vol"
                           disabled={f.reserved_kg > 0 || !["draft","scheduled","delayed"].includes(f.status)}
                           onClick={() => showForm(f)}><Pencil size={16}/></button>
@@ -533,9 +545,9 @@ export default function FlightsPage() {
         ) : (
           <div className="dash-empty">
             <Plane size={34}/>
-            <strong>Aucun vol trouvé</strong>
-            <p>Créez votre prochain départ.</p>
-            <button className="dash-primary" onClick={() => showForm()} disabled={!airports.length}><Plus size={18}/> Créer un vol</button>
+            <strong>Aucun vol trouvÃ©</strong>
+            <p>CrÃ©ez votre prochain dÃ©part.</p>
+            <button className="dash-primary" onClick={() => showForm()} disabled={!airports.length}><Plus size={18}/> CrÃ©er un vol</button>
           </div>
         )}
       </section>
@@ -546,30 +558,30 @@ export default function FlightsPage() {
             <div className="flight-modal-heading">
               <div>
                 <h2>{editing ? "Modifier le vol" : "Nouveau vol"}</h2>
-                <p>Renseignez les informations de votre départ.</p>
+                <p>Renseignez les informations de votre dÃ©part.</p>
               </div>
               <button aria-label="Fermer" disabled={saving} onClick={() => setOpen(false)}><X size={23}/></button>
             </div>
 
             <form className="flight-admin-form" onSubmit={save}>
               <div className="flight-form-grid">
-                <label>Compagnie aérienne
+                <label>Compagnie aÃ©rienne
                   <input name="airline" placeholder="Saudia" defaultValue={editing?.airline} required/>
                 </label>
-                <label>Numéro de vol
+                <label>NumÃ©ro de vol
                   <input name="number" placeholder="SV123" defaultValue={editing?.flight_number} required/>
                 </label>
               </div>
 
-              <h3><Plane size={18}/> Itinéraire</h3>
+              <h3><Plane size={18}/> ItinÃ©raire</h3>
 
               <div className="flight-form-grid">
-                <label>Aéroport de départ
+                <label>AÃ©roport de dÃ©part
                   <select value={origin} onChange={e => setOrigin(e.target.value)} required>
                     {airports.map(a => <option key={a.code} value={a.code}>{a.city} ({a.code})</option>)}
                   </select>
                 </label>
-                <label>Aéroport d'arrivée
+                <label>AÃ©roport d'arrivÃ©e
                   <select value={destination} onChange={e => setDestination(e.target.value)} required>
                     {airports.filter(a => a.code !== origin).map(a => <option key={a.code} value={a.code}>{a.city} ({a.code})</option>)}
                   </select>
@@ -579,23 +591,23 @@ export default function FlightsPage() {
               <h3><CalendarDays size={18}/> Horaires locaux</h3>
 
               <div className="flight-form-grid">
-                <label>Date et heure de départ
+                <label>Date et heure de dÃ©part
                   <input type="datetime-local" name="departure"
                     defaultValue={editing ? localDate(editing.departure_at,timezone(editing.departure_airport)) : ""} required/>
                   <small>{timezone(origin)}</small>
                 </label>
-                <label>Date et heure d'arrivée
+                <label>Date et heure d'arrivÃ©e
                   <input type="datetime-local" name="arrival"
                     defaultValue={editing ? localDate(editing.arrival_at,timezone(editing.arrival_airport)) : ""} required/>
                   <small>{timezone(destination)}</small>
                 </label>
               </div>
 
-              <h3><Weight size={18}/> Capacité et tarification</h3>
+              <h3><Weight size={18}/> CapacitÃ© et tarification</h3>
 
               <div className="flight-pricing-section">
 
-  <label>Capacité totale du vol (kg)
+  <label>CapacitÃ© totale du vol (kg)
     <input
       type="number"
       name="capacity"
@@ -612,7 +624,7 @@ export default function FlightsPage() {
   <div className="pricing-mode-grid">
     {([
       ["per_kg", "Au kilo", "Prix libre par kilogramme"],
-      ["packages", "Forfaits", "Offres personnalisées"],
+      ["packages", "Forfaits", "Offres personnalisÃ©es"],
       ["both", "Les deux", "Kilos et forfaits"]
     ] as const).map(([value, title, description]) => (
       <button
@@ -629,7 +641,7 @@ export default function FlightsPage() {
   </div>
 
   {pricingMode !== "packages" && (
-    <label>Prix au kilo (€)
+    <label>Prix au kilo (â‚¬)
       <input
         type="number"
         min="0.01"
@@ -646,8 +658,8 @@ export default function FlightsPage() {
     <div className="package-editor">
       <div className="package-editor-heading">
         <div>
-          <strong>Forfaits personnalisés</strong>
-          <p>Définissez librement vos offres.</p>
+          <strong>Forfaits personnalisÃ©s</strong>
+          <p>DÃ©finissez librement vos offres.</p>
         </div>
         <span>{packages.length} forfait(s)</span>
       </div>
@@ -668,7 +680,7 @@ export default function FlightsPage() {
           <label>Nom du forfait
             <input
               value={p.name}
-              placeholder="Ex. Valise complète"
+              placeholder="Ex. Valise complÃ¨te"
               onChange={e => updatePackage(i, {name: e.target.value})}
               required
             />
@@ -689,7 +701,7 @@ export default function FlightsPage() {
               />
             </label>
 
-            <label>Prix total (€)
+            <label>Prix total (â‚¬)
               <input
                 type="number"
                 min="0.01"
@@ -705,11 +717,11 @@ export default function FlightsPage() {
 
           {p.weight_kg > capacityValue ? (
             <small className="package-warning">
-              Ce forfait dépasse la capacité totale du vol.
+              Ce forfait dÃ©passe la capacitÃ© totale du vol.
             </small>
           ) : p.weight_kg > 0 && p.price_cents > 0 ? (
             <div className="package-unit-price">
-              Soit {(p.price_cents / 100 / p.weight_kg).toFixed(2)} €/kg
+              Soit {(p.price_cents / 100 / p.weight_kg).toFixed(2)} â‚¬/kg
             </div>
           ) : null}
         </div>
@@ -729,7 +741,7 @@ export default function FlightsPage() {
     <Weight size={22}/>
     <div>
       <strong>{capacityValue || 0} kg</strong>
-      <small>Capacité commune à toutes les offres</small>
+      <small>CapacitÃ© commune Ã  toutes les offres</small>
     </div>
   </div>
 </div>
@@ -737,7 +749,7 @@ export default function FlightsPage() {
                 <select name="status" defaultValue={editing?.status || "draft"}>
                   <option value="draft">Enregistrer en brouillon</option>
                   <option value="scheduled">Publier le vol</option>
-                  {editing?.status === "delayed" && <option value="delayed">Retardé</option>}
+                  {editing?.status === "delayed" && <option value="delayed">RetardÃ©</option>}
                 </select>
               </label>
 
@@ -747,7 +759,7 @@ export default function FlightsPage() {
                 <button type="button" className="dash-secondary" disabled={saving} onClick={() => setOpen(false)}>Fermer</button>
                 <button className="dash-primary" disabled={saving}>
                   {saving ? <LoaderCircle className="dash-spin" size={18}/> : <Plus size={18}/>}
-                  {saving ? "Enregistrement..." : editing ? "Enregistrer" : "Créer le vol"}
+                  {saving ? "Enregistrement..." : editing ? "Enregistrer" : "CrÃ©er le vol"}
                 </button>
               </div>
             </form>
@@ -757,4 +769,5 @@ export default function FlightsPage() {
     </>
   );
 }
+
 
