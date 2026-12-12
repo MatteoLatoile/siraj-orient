@@ -1,5 +1,6 @@
 "use client";
 
+import PaymentReceiptButton from "@/components/payment-receipt-button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -438,6 +439,11 @@ export default function AccountPage() {
                     </summary>
 
                     <div className={styles.orderDetails}>
+
+  {paid && (
+    <PaymentReceiptButton orderId={order.id} />
+  )}
+
 
                       <div className={styles.paymentLine}>
                         <span>Paiement</span>
