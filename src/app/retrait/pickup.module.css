@@ -1,0 +1,168 @@
+.page {
+  min-height: 80dvh;
+  padding: 40px 20px;
+  background: #f2f5fc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: #112744;
+}
+
+.brand span {
+  color: #1948c6;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  background: white;
+  border: 1px solid #e0e6ef;
+  border-radius: 20px;
+  padding: 36px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  animation: appear 0.35s ease-out;
+}
+
+.card h1 {
+  color: #112744;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.card p {
+  color: #64748b;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.greenIcon,
+.blueIcon,
+.redIcon {
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.greenIcon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.blueIcon {
+  background: #eaf0ff;
+  color: #1948c6;
+}
+
+.redIcon {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.recipient {
+  width: 100%;
+  background: #f3f6fb;
+  border-radius: 12px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipient small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.recipient strong {
+  color: #112744;
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  width: 100%;
+  background: #1948c6;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 17px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: #153ca7;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.badge {
+  background: #dcfce7;
+  color: #15803d;
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notice {
+  font-size: 12px !important;
+}
+
+.error {
+  color: #b91c1c !important;
+}
+
+.footer {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.spinner {
+  color: #1948c6;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

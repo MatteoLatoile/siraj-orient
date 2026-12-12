@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -118,7 +118,7 @@ export default function PickupPassesPage() {
                 {ready ? (
                   <div className="pickup-qr">
                     <QRCodeSVG
-                      value={`${origin.replace(/\/+$/,"")}/dashboard/retrait#token=${pass.pickup_token}`}
+                      value={`${origin.replace(/\/+$/,"")}/retrait#token=${pass.pickup_token}`}
                       size={220}
                       level="M"
                       marginSize={4}
