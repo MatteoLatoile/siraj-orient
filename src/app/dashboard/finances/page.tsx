@@ -44,6 +44,10 @@ type Transaction = {
 };
 
 type Finance = {
+  period: {
+    from: string;
+    to: string;
+  };
   countries: {
     country: string;
     amount_cents: number;
@@ -154,7 +158,8 @@ export default function FinancePage() {
         if (active) {
           setData({
             ...(data as Finance),
-            countries: countries || []
+            countries: countries || [],
+            period: { from, to }
           });
         }
 
@@ -220,29 +225,97 @@ export default function FinancePage() {
   );
 
   function exportCsv() {
-    if (!data) return;
+    if (
+      !data ||
+      loading ||
+      data.period.from !== from ||
+      data.period.to !== to
+    ) return;
 
-    function escape(value: string | number) {
-      let text = String(value);
+    type Cell = string | number;
 
-      if (/^[=+\-@]/.test(text)) {
+    const eur = (cents: number) => Number(cents) / 100;
+
+    function escape(value: Cell) {
+      let text = typeof value === "number"
+        ? String(value).replace(".", ",")
+        : String(value ?? "");
+
+      if (
+        typeof value !== "number" &&
+        /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)
+      ) {
         text = "'" + text;
       }
 
       return '"' + text.replace(/"/g, '""') + '"';
     }
 
-    const rows = [
-      ["Commande", "Date UTC", "Montant", "Devise"],
-
+    const rows: Cell[][] = [
+      ["SIRAJ ORIENT"],
+      ["Rapport financier"],
+      ["Date de début", from],
+      ["Date de fin", to],
+      ["Devise", "EUR"],
+      ["Fuseau horaire", "UTC"],
+      [],
+      ["INDICATEURS FINANCIERS"],
+      ["Indicateur", "Valeur"],
+      ["Encaissements (EUR)", eur(data.metrics.revenue_cents)],
+      ["Commandes payées", Number(data.metrics.paid_orders)],
+      ["Kilogrammes vendus", Number(data.metrics.kilos)],
+      ["Panier moyen (EUR)", eur(data.metrics.average_order_cents)],
+      ["Réservations en attente", Number(data.metrics.pending_orders)],
+      [],
+      ["REVENUS PAR PAYS"],
+      ["Pays", "Encaissements (EUR)", "Kilogrammes", "Commandes"],
+      ...data.countries.map(country => [
+        country.country,
+        eur(country.amount_cents),
+        Number(country.kilos),
+        Number(country.orders)
+      ]),
+      [],
+      ["REVENUS PAR DESTINATION"],
+      ["Départ", "Arrivée", "Encaissements (EUR)", "Kilogrammes", "Commandes"],
+      ...data.destinations.map(destination => [
+        destination.departure_airport,
+        destination.arrival_airport,
+        eur(destination.amount_cents),
+        Number(destination.kilos),
+        Number(destination.orders)
+      ]),
+      [],
+      ["REVENUS PAR VOL"],
+      ["Vol", "Départ", "Arrivée", "Encaissements (EUR)", "Kilogrammes", "Commandes"],
+      ...data.flights.map(flight => [
+        flight.flight_number,
+        flight.departure_airport,
+        flight.arrival_airport,
+        eur(flight.amount_cents),
+        Number(flight.kilos),
+        Number(flight.orders)
+      ]),
+      [],
+      ["ÉVOLUTION QUOTIDIENNE"],
+      ["Date", "Encaissements (EUR)", "Commandes"],
+      ...data.series.map(point => [
+        point.day,
+        eur(point.amount_cents),
+        Number(point.orders)
+      ]),
+      [],
+      ["HISTORIQUE DES PAIEMENTS"],
+      ["Commande", "Date UTC", "Montant", "Devise", "Statut"],
       ...data.transactions.map(transaction => [
         transaction.order_number,
         transaction.paid_at,
-        (transaction.amount_cents / 100)
-          .toFixed(2)
-          .replace(".", ","),
-        transaction.currency.toUpperCase()
-      ])
+        eur(transaction.amount_cents),
+        transaction.currency.toUpperCase(),
+        "Confirmé"
+      ]),
+      [],
+      ["Montants bruts avant frais Stripe et fiscalité."]
     ];
 
     const csv = rows
@@ -258,8 +331,11 @@ export default function FinancePage() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `siraj-finances-${from}-${to}.csv`;
+    link.download = `Siraj-Orient-Finances-${from}-${to}.csv`;
+
+    document.body.appendChild(link);
     link.click();
+    link.remove();
 
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -276,10 +352,15 @@ export default function FinancePage() {
         <button
           className={styles.primary}
           onClick={exportCsv}
-          disabled={!data}
+          disabled={
+            loading ||
+            !data ||
+            data.period.from !== from ||
+            data.period.to !== to
+          }
         >
           <Download size={18} />
-          Exporter CSV
+          Exporter le rapport CSV
         </button>
       </header>
 
