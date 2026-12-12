@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { Trash2, Plus, Plane, Pencil, X, Search, CalendarDays, Weight, Euro, LoaderCircle } from "lucide-react";
@@ -34,6 +34,9 @@ type Flight = {
   arrival_at: string;
   capacity_kg: number;
   reserved_kg: number;
+  sold_kg: number;
+  pending_kg: number;
+  revenue_cents: number;
   price_per_kg_cents: number | null;
   status: string;
 };
@@ -54,6 +57,140 @@ function localDate(value: string, timezone: string) {
     .toZonedDateTimeISO(timezone)
     .toPlainDateTime()
     .toString({ smallestUnit: "minute" });
+}
+
+function FlightOccupancy({ flight }: { flight: Flight }) {
+  const capacity = Number(flight.capacity_kg);
+  const reserved = Number(flight.reserved_kg);
+  const sold = Number(flight.sold_kg);
+  const pending = Number(flight.pending_kg);
+
+  const remaining = Math.max(0, capacity - reserved);
+  const other = Math.max(0, reserved - sold - pending);
+
+  const percent = capacity > 0
+    ? reserved / capacity * 100
+    : 0;
+
+  const progress = Math.min(100, Math.max(0, percent));
+
+  const full = capacity > 0 && reserved >= capacity;
+
+  const color = full
+    ? "#dc2626"
+    : percent >= 80
+      ? "#ea580c"
+      : percent >= 50
+        ? "#1948c6"
+        : "#16a34a";
+
+  const label = full
+    ? "Complet"
+    : Math.floor(progress * 10) / 10 + " %";
+
+  return (
+    <div style={{ minWidth: 225, padding: "5px 0" }}>
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 12,
+        marginBottom: 9
+      }}>
+        <strong style={{ color }}>
+          {label}
+        </strong>
+
+        <small style={{ margin: 0 }}>
+          {reserved}/{capacity} kg
+        </small>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label="Taux de remplissage"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress}
+        style={{
+          height: 8,
+          background: "#e8edf4",
+          borderRadius: 6,
+          overflow: "hidden"
+        }}
+      >
+        <div style={{
+          width: `${progress}%`,
+          height: "100%",
+          background: color,
+          borderRadius: 6,
+          transition: "width .35s ease"
+        }}/>
+      </div>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        gap: "5px 12px",
+        marginTop: 12,
+        fontSize: 12
+      }}>
+        <span style={{ color: "#64748b" }}>
+          Payés
+        </span>
+        <strong style={{
+          textAlign: "right",
+          color: "#1948c6"
+        }}>
+          {sold} kg
+        </strong>
+
+        <span style={{ color: "#64748b" }}>
+          En réservation
+        </span>
+        <strong style={{
+          textAlign: "right",
+          color: "#b45309"
+        }}>
+          {pending} kg
+        </strong>
+
+        {other > 0 && (
+          <>
+            <span style={{ color: "#64748b" }}>
+              Autres kilos bloqués
+            </span>
+            <strong style={{ textAlign: "right" }}>
+              {other} kg
+            </strong>
+          </>
+        )}
+
+        <span style={{ color: "#64748b" }}>
+          Restants
+        </span>
+        <strong style={{
+          textAlign: "right",
+          color: remaining > 0 ? "#15803d" : "#dc2626"
+        }}>
+          {remaining} kg
+        </strong>
+      </div>
+
+      {(sold + pending > reserved || reserved > capacity) && (
+        <small style={{ color: "#b91c1c" }}>
+          Écart de stock à vérifier
+        </small>
+      )}
+    </div>
+  );
+}
+
+function flightRevenue(cents: number) {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR"
+  }).format(Number(cents) / 100);
 }
 
 export default function FlightsPage() {
@@ -91,11 +228,13 @@ export default function FlightsPage() {
   }
 
   async function load() {
+    setLoading(true);
+    setError("");
     const supabase = createClient();
 
     const [a, f] = await Promise.all([
       supabase.from("airports").select("code,city,country,timezone").order("country"),
-      supabase.from("flights").select("*, flight_packages(*)").order("departure_at")
+      supabase.rpc("admin_flights_overview")
     ]);
 
     if (a.error || f.error) {
@@ -287,9 +426,18 @@ export default function FlightsPage() {
           <h1>Gestion des vols</h1>
           <p>Organisez vos départs et vos capacités de transport.</p>
         </div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <button
+          className="dash-secondary"
+          onClick={() => void load()}
+          disabled={loading || saving}
+        >
+          Actualiser
+        </button>
         <button className="dash-primary" onClick={() => showForm()} disabled={loading || !airports.length}>
           <Plus size={19}/> Nouveau vol
         </button>
+        </div>
       </div>
 
       <div className="dash-stats">
@@ -333,7 +481,7 @@ export default function FlightsPage() {
                   <th>Trajet</th>
                   <th>Départ</th>
                   <th>Arrivée</th>
-                  <th>Capacité</th>
+                  <th>Remplissage</th><th>Encaissements</th>
                   <th>Tarification</th>
                   <th>Statut</th>
                   <th>Actions</th>
@@ -346,7 +494,18 @@ export default function FlightsPage() {
                     <td><strong>{f.departure_airport} - {f.arrival_airport}</strong></td>
                     <td>{displayDate(f.departure_at,f.departure_airport)}</td>
                     <td>{displayDate(f.arrival_at,f.arrival_airport)}</td>
-                    <td>{f.capacity_kg - f.reserved_kg}/{f.capacity_kg} kg</td>
+                    <td>
+                      <FlightOccupancy flight={f}/>
+                    </td>
+                    <td>
+                      <strong style={{
+                        color: "#1948c6",
+                        whiteSpace: "nowrap"
+                      }}>
+                        {flightRevenue(f.revenue_cents)}
+                      </strong>
+                      <small>Encaissements bruts</small>
+                    </td>
                     <td>
   {f.pricing_mode !== "packages" && f.price_per_kg_cents !== null && (
     <strong>{(f.price_per_kg_cents / 100).toFixed(2)} €/kg</strong>
