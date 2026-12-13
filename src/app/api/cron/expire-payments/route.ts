@@ -1,7 +1,9 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe/server";
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
+import { flushEmailQueue } from "@/lib/notifications/email";
 
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -25,6 +27,7 @@ export async function GET(request: Request) {
     );
   }
 
+  after(async () => { await flushEmailQueue(true); });
   const admin = createAdminClient();
   const stripe = getStripe();
 

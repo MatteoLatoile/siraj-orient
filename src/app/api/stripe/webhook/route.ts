@@ -1,4 +1,5 @@
-﻿import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { flushEmailQueue } from "@/lib/notifications/email";
 import { getStripe } from "@/lib/stripe/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type Stripe from "stripe";
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
       if (error) {
         throw new Error(error.message);
       }
+      after(async () => { await flushEmailQueue(); });
     }
 
     if (
