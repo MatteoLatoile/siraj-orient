@@ -13,7 +13,7 @@
 }
 .logo {display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 10px;}
 .logo img {display: block; width: 48px; height: 48px; object-fit: contain; border-radius: 10px;}
-.navigation {display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.2vw, 42px); white-space: nowrap;}
+.navigation {display: flex; align-items: center; justify-content: center; gap: clamp(14px, 1.7vw, 30px); white-space: nowrap;}
 .navigation > a {position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 14px; font-weight: 500; transition: color .18s ease;}
 .navigation > a:hover, .navigation > .active {color: var(--blue);}
 .navigation > .active::after {content: ""; position: absolute; height: 2px; border-radius: 4px; background: var(--blue); width: 16px; bottom: 2px; left: calc(50% - 8px);}
@@ -22,7 +22,7 @@
 .actions .booking {min-height: 44px; padding: 11px 17px; border-radius: 8px; font-size: 14px; white-space: nowrap; gap: 10px;}
 .menu {display: none; align-items: center; justify-content: center; width: 43px; height: 43px; background: white; color: var(--navy); border: 1px solid #dce5f3; border-radius: 8px;}
 .navigation > .mobileBooking {display: none;}
-@media (max-width: 1130px) {
+@media (max-width: 1280px) {
   .inner {grid-template-columns: auto 1fr; min-height: 74px; gap: 14px;}
   .navigation {display: none; position: absolute; left: 0; right: 0; top: 100%; background: white; padding: 12px 4% 24px; border-bottom: 1px solid #e5eaf1; box-shadow: 0 16px 24px #10243e12; white-space: normal; max-height: calc(100dvh - 80px); overflow: auto;}
   .navigation.open {display: flex; flex-direction: column; align-items: stretch; gap: 0;}

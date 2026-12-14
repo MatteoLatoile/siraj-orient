@@ -1,11 +1,13 @@
-﻿import InitialLoader from "@/components/initial-loader";
+import InitialLoader from "@/components/initial-loader";
 import NextTopLoader from "nextjs-toploader";
 import type { Metadata } from "next";
+import { OFFICIAL_ORIGIN } from "@/lib/app-origin";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(OFFICIAL_ORIGIN),
   title: {
     default: "Siraj Orient — Transport international",
     template: "%s | Siraj Orient",

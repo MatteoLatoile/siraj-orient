@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,21 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  async function googleSignIn() {
+    if(loading) return;
+    setLoading(true); setError(""); setSuccess("");
+    try {
+      const {error} = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: {redirectTo: window.location.origin + "/auth/callback"}
+      });
+      if(error) throw error;
+    } catch {
+      setError("La connexion Google est indisponible. Réessayez ou connectez-vous par e-mail.");
+      setLoading(false);
+    }
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +59,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
           router.replace("/mon-compte");
           router.refresh();
         } else {
-          setSuccess("Consultez votre boite e-mail pour confirmer votre inscription.");
+          setSuccess("Consultez votre boîte e-mail pour confirmer votre inscription.");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -64,7 +79,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
       } else if (message.includes("Email not confirmed")) {
         setError("Veuillez confirmer votre adresse e-mail.");
       } else {
-        setError("Impossible de poursuivre. Veuillez verifier vos informations et reessayer.");
+        setError("Impossible de poursuivre. Veuillez vérifier vos informations et réessayer.");
       }
     } finally {
       setLoading(false);
@@ -81,7 +96,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
             : "Connectez-vous à votre espace Siraj Orient."}</p>
         </div>
 
-        <button type="button" className="google-button" disabled>
+        <button type="button" className="google-button" disabled={loading} onClick={googleSignIn}>
           <svg width="20" height="20" viewBox="0 0 48 48">
             <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.6c3.9-3.6 6.1-8.9 6.1-15.1z"/>
             <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.4l-6.6-5.2c-1.8 1.2-4.2 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
@@ -141,7 +156,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
             </div>
           </label>
 
-          {register && <small>8 caractères minimum.</small>}
+          {register ? <small>8 caractères minimum.</small> : <Link href="/mot-de-passe-oublie" style={{alignSelf:"flex-end",color:"#1746c7",fontSize:13,fontWeight:600}}>Mot de passe oublié ?</Link>}
 
           {error && <div className="auth-error" role="alert">{error}</div>}
           {success && <div className="auth-success" role="status">{success}</div>}
@@ -152,6 +167,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
           </button>
         </form>
 
+        <p className="auth-switch"><Link href="/renvoyer-confirmation">Renvoyer l’e-mail de confirmation</Link></p>
         <p className="auth-switch">
           {register ? "Vous avez déjà un compte ?" : "Vous n'avez pas encore de compte ?"}
           {" "}

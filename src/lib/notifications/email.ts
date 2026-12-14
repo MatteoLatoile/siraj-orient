@@ -1,8 +1,9 @@
 import "server-only";
+import { OFFICIAL_ORIGIN } from "@/lib/app-origin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type EmailJob = { id: string; kind: string; recipient: string; payload: Record<string,unknown>; attempts: number; claim_token: string };
-const BASE = (process.env.NEXT_PUBLIC_APP_URL || "https://siraj-orient.vercel.app").replace(/\/$/, "");
+const BASE = OFFICIAL_ORIGIN;
 const FROM = "Siraj Orient <notifications@siraj-orient.com>";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const labels: Record<string,string> = {
@@ -67,7 +68,7 @@ export async function processEmailQueue(withReminders=false) {
       // Restrict bursts. Resend deduplicates retries by job ID.
       await new Promise(resolve => setTimeout(resolve, 650));
       const body=message(job);
-      const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"siraj/"+job.id},body:JSON.stringify({from:FROM,to:[job.recipient],...body}),signal:AbortSignal.timeout(8000)});
+      const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"siraj/"+job.id},body:JSON.stringify({from:FROM,to:[job.recipient],reply_to:"support@siraj-orient.com",...body}),signal:AbortSignal.timeout(8000)});
       if(!r.ok)throw Error("Resend HTTP "+r.status);
       const result=await r.json() as {id?:string};
       if(!result.id)throw Error("Missing provider ID");

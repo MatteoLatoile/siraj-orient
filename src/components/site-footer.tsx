@@ -26,6 +26,8 @@ export default function SiteFooter() {
           <h3>Informations</h3>
           <Link href="/comment-ca-marche">Comment ça marche</Link>
           <Link href="/faq">Questions fréquentes</Link>
+          <Link href="/contact">Nous contacter</Link>
+          <a href="mailto:contact@siraj-orient.com">contact@siraj-orient.com</a>
         </div>
 
         <div className="footer-column">

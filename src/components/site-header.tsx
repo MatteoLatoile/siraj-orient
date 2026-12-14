@@ -16,6 +16,7 @@ const links = [
   { href: "/comment-ca-marche", label: "Comment ça marche" },
   { href: "/tracking", label: "Suivre un envoi" },
   { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function SiteHeader() {

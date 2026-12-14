@@ -1,5 +1,7 @@
 "use client";
 
+import { publicOrigin } from "@/lib/app-origin";
+
 import { useState } from "react";
 import { Download, LoaderCircle, Share2 } from "lucide-react";
 
@@ -39,8 +41,7 @@ export default function PickupPdfButton({
       ]);
 
       const origin =
-        process.env.NEXT_PUBLIC_APP_URL ||
-        window.location.origin;
+        publicOrigin(window.location.origin);
 
       const url = new URL("/retrait", origin);
       url.hash = `token=${pass.pickup_token}`;

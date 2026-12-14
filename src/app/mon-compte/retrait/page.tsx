@@ -1,5 +1,7 @@
 "use client";
 
+import { publicOrigin } from "@/lib/app-origin";
+
 import PickupPdfButton from "@/components/pickup-pdf-button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -51,7 +53,7 @@ export default function PickupPassesPage() {
 
   useEffect(() => {
     setOrigin(
-      process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+      publicOrigin(window.location.origin)
     );
     void load();
   },[]);

@@ -1,7 +1,19 @@
-﻿import { createServerClient } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { OFFICIAL_ORIGIN } from "@/lib/app-origin";
 
 export async function proxy(request: NextRequest) {
+  if (
+    request.nextUrl.hostname === "siraj-orient.vercel.app" &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !/^\/(?:api|auth|_next|paiement|checkout|panier|mon-compte|dashboard|reservation|nouveau-mot-de-passe)(?:\/|$)/.test(request.nextUrl.pathname) &&
+    !request.nextUrl.pathname.includes(".")
+  ) {
+    const target = new URL(OFFICIAL_ORIGIN);
+    target.pathname = request.nextUrl.pathname;
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target, 307);
+  }
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
