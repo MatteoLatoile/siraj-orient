@@ -167,6 +167,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
           </button>
         </form>
 
+        <p className="auth-switch" style={{fontSize:12,lineHeight:1.6}}>Consultez notre <Link href="/politique-confidentialite">politique de confidentialité</Link> et nos <Link href="/conditions-utilisation">conditions d’utilisation</Link>.</p>
         <p className="auth-switch"><Link href="/renvoyer-confirmation">Renvoyer l’e-mail de confirmation</Link></p>
         <p className="auth-switch">
           {register ? "Vous avez déjà un compte ?" : "Vous n'avez pas encore de compte ?"}

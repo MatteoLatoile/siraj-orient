@@ -27,6 +27,8 @@ export default function SiteFooter() {
           <Link href="/comment-ca-marche">Comment ça marche</Link>
           <Link href="/faq">Questions fréquentes</Link>
           <Link href="/contact">Nous contacter</Link>
+          <Link href="/politique-confidentialite">Politique de confidentialité</Link>
+          <Link href="/conditions-utilisation">Conditions d’utilisation</Link>
           <a href="mailto:contact@siraj-orient.com">contact@siraj-orient.com</a>
         </div>
 
