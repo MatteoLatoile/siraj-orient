@@ -25,6 +25,7 @@ type Order = {
 
 type TrackingEvent = {
   id: string;
+  status: string;
   title: string;
   location: string | null;
   created_at: string;
@@ -96,12 +97,10 @@ const shipmentSteps = [
   ["delivered", "Remis"]
 ] as const;
 
-const nextStatuses: Record<string, string> = {
-  awaiting_dropoff: "received",
-  received: "in_transit",
-  in_transit: "landed",
-  landed: "ready_for_pickup"
-};
+function allowedStatuses(status: string): string[] {
+  const current = shipmentSteps.findIndex(([value]) => value === status);
+  return current < 0 ? [] : shipmentSteps.slice(current + 1, -1).map(([value]) => value);
+}
 
 const activeOrderStatuses = ["paid", "confirmed", "in_transit"];
 
@@ -113,11 +112,11 @@ function ShipmentStatusControl({
   busy: boolean;
   onAdvance: (shipment: Shipment, next: string, location: string) => Promise<void>;
 }) {
-  const next = nextStatuses[shipment.status];
+  const options = allowedStatuses(shipment.status);
   const active = activeOrderStatuses.includes(orderStatus);
   const current = shipmentSteps.findIndex(([value]) => value === shipment.status);
   const [location, setLocation] = useState("");
-  const [target, setTarget] = useState(next || "");
+  const [target, setTarget] = useState(options[0] || "");
 
   return (
     <section className={styles.control} aria-label="Modifier le statut du colis">
@@ -135,29 +134,33 @@ function ShipmentStatusControl({
 
       {current >= 0 && (
         <ol className={styles.steps} aria-label="Étapes du transport">
-          {shipmentSteps.map(([value, label], index) => (
-            <li key={value} className={index === current ? styles.current : index < current ? styles.done : styles.future}
-              aria-current={index === current ? "step" : undefined}>
-              <span className={styles.stepDot}>
-                {index < current ? <Check size={13} strokeWidth={3}/> : index + 1}
-              </span>
-              <span>{label}</span>
-            </li>
-          ))}
+          {shipmentSteps.map(([value, label], index) => {
+            const recorded = index < current && (shipment.tracking_events || []).some(event => event.status === value);
+            const skipped = index < current && !recorded;
+            return (
+              <li key={value} className={index === current ? styles.current : recorded ? styles.done : skipped ? styles.skipped : styles.future}
+                aria-current={index === current ? "step" : undefined}>
+                <span className={styles.stepDot}>
+                  {recorded ? <Check size={13} strokeWidth={3}/> : skipped ? "–" : index + 1}
+                </span>
+                <span>{label}{skipped && <small className={styles.skippedLabel}>Non enregistré</small>}</span>
+              </li>
+            );
+          })}
         </ol>
       )}
 
-      {active && next ? (
+      {active && options.length > 0 ? (
         <form className={styles.form} onSubmit={e => {
           e.preventDefault();
-          if (target === next && !busy) void onAdvance(shipment, next, location);
+          if (options.includes(target) && !busy) void onAdvance(shipment, target, location);
         }}>
           <label>
             Nouveau statut
             <select value={target} disabled={busy} onChange={e => setTarget(e.target.value)}>
               <option value="">Sélectionner une étape</option>
-              {shipmentSteps.slice(1, -1).map(([value]) => (
-                <option key={value} value={value} disabled={value !== next}>
+              {options.map(value => (
+                <option key={value} value={value}>
                   {shipmentStatuses[value]}
                 </option>
               ))}
@@ -168,10 +171,10 @@ function ShipmentStatusControl({
             <input value={location} disabled={busy} maxLength={200}
               onChange={e => setLocation(e.target.value)} placeholder="Ex. Aéroport de Médine"/>
           </label>
-          <button className="dash-primary" type="submit" disabled={busy || target !== next}>
+          <button className="dash-primary" type="submit" disabled={busy || !options.includes(target)}>
             <Check size={18}/> Enregistrer le statut
           </button>
-          <small className={styles.hint}><Mail size={15}/> Une notification e-mail est prévue pour chaque étape enregistrée.</small>
+          <small className={styles.hint}><Mail size={15}/> Seule l’étape sélectionnée est enregistrée et notifiée par e-mail.</small>
         </form>
       ) : shipment.status === "ready_for_pickup" && active ? (
         <div className={styles.notice}>
@@ -320,7 +323,7 @@ export default function OrdersPage() {
                 id,tracking_number,recipient_name,
                 recipient_phone,contents_description,
                 declared_value_cents,package_count,status,
-                tracking_events(id,title,location,created_at)
+                tracking_events(id,status,title,location,created_at)
               )
             `)
             .eq("order_id", selectedId),
@@ -355,7 +358,7 @@ export default function OrdersPage() {
   async function advanceShipment(shipment: Shipment, next: string, location: string) {
     if (savingLock.current || detailLoading || detailError || !selected ||
         !activeOrderStatuses.includes(selected.status) ||
-        nextStatuses[shipment.status] !== next) return;
+        !allowedStatuses(shipment.status).includes(next)) return;
 
     savingLock.current = true;
     setSaving(true);

@@ -61,12 +61,12 @@ const statuses: Record<string, string> = {
   cancelled: "Annulé"
 };
 
-const nextStatuses: Record<string, string> = {
-  awaiting_dropoff: "received",
-  received: "in_transit",
-  in_transit: "landed",
-  landed: "ready_for_pickup"
-};
+const shipmentSteps = ["awaiting_dropoff", "received", "in_transit", "landed", "ready_for_pickup", "delivered"];
+
+function allowedStatuses(status: string): string[] {
+  const current = shipmentSteps.indexOf(status);
+  return current < 0 ? [] : shipmentSteps.slice(current + 1, -1);
+}
 
 function date(value: string) {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -96,6 +96,7 @@ export default function ShipmentDashboard() {
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [location, setLocation] = useState("");
+  const [target, setTarget] = useState("");
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [printRows, setPrintRows] = useState<Shipment[] | null>(null);
@@ -192,9 +193,10 @@ export default function ShipmentDashboard() {
   }, [printRows]);
 
   async function advance(shipment: Shipment) {
-    const next = nextStatuses[shipment.status];
+    const next = target;
 
-    if (!next || saving) return;
+    if (!allowedStatuses(shipment.status).includes(next) || saving || loading ||
+        !["paid", "confirmed", "in_transit"].includes(shipment.order_status)) return;
 
     if (!window.confirm(`Confirmer : ${statuses[next]} ?`)) return;
 
@@ -214,6 +216,7 @@ export default function ShipmentDashboard() {
       if (error) throw error;
 
       setLocation("");
+      setTarget("");
       setLoading(true);
       setRevision(value => value + 1);
 
@@ -465,6 +468,7 @@ export default function ShipmentDashboard() {
                           onClick={() => {
                             setSelectedId(s.id);
                             setLocation("");
+                            setTarget("");
                           }}
                         >
                           <Eye size={18}/>
@@ -571,9 +575,16 @@ export default function ShipmentDashboard() {
 
                 {error && <div className="auth-error">{error}</div>}
 
-                {nextStatuses[selected.status] &&
+                {allowedStatuses(selected.status).length > 0 &&
                  ["paid", "confirmed", "in_transit"].includes(selected.order_status) && (
                   <div className={styles.field}>
+                    <label htmlFor="shipment-target">Nouveau statut</label>
+                    <select id="shipment-target" value={target} disabled={saving || loading}
+                      onChange={e => setTarget(e.target.value)}
+                      style={{ border: "1px solid var(--dash-input-border)", borderRadius: 8, padding: "12px 14px", background: "white", color: "var(--dash-ink)", font: "inherit" }}>
+                      <option value="">Sélectionner une étape</option>
+                      {allowedStatuses(selected.status).map(value => <option key={value} value={value}>{statuses[value]}</option>)}
+                    </select>
                     <label>Lieu (facultatif)</label>
                     <input
                       value={location}
@@ -584,13 +595,13 @@ export default function ShipmentDashboard() {
 
                     <button
                       className="dash-primary"
-                      disabled={saving || loading}
+                      disabled={saving || loading || !allowedStatuses(selected.status).includes(target)}
                       onClick={() => void advance(selected)}
                     >
                       {saving
                         ? <LoaderCircle className="dash-spin" size={18}/>
                         : <ArrowRight size={18}/>}
-                      {statuses[nextStatuses[selected.status]]}
+                      Enregistrer le statut
                     </button>
                   </div>
                 )}

@@ -148,3 +148,7 @@
   color: var(--dash-muted);
   overflow-wrap: anywhere;
 }
+
+.skipped { color: #64748b; }
+.skipped .stepDot { background: transparent; border: 1px dashed #a5b4c7; }
+.skippedLabel { display: block; font-size: 10px; margin-top: 3px; }
