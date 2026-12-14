@@ -12,6 +12,7 @@ import {
 const groups = [
   { label: "Pilotage", links: [
     { label: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Supervision", href: "/dashboard/supervision", icon: ScanLine },
     { label: "Planning", href: "/dashboard/planning", icon: CalendarDays },
   ]},
   { label: "Opérations", links: [
