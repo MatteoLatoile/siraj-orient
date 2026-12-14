@@ -19,7 +19,8 @@ import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import org.json.*;
 import java.io.*;
-import java.net.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.*;
 import java.util.*;
@@ -37,8 +38,8 @@ public final class MainActivity extends Activity {
     private static final String[] ROUTES = { HOME, HOME+"/vols", HOME+"/commandes", HOME+"/retrait",
             HOME+"/planning", HOME+"/suivi", HOME+"/finances", HOME+"/clients", HOME+"/propositions",
             HOME+"/supervision", HOME+"/parametres" };
-    private static final String[] TITLES = { "Vue d’ensemble", "Vols", "Commandes", "Remise des colis",
-            "Planning", "Suivi des envois", "Finances", "Clients", "Propositions", "Supervision", "Paramètres" };
+    private static final String[] TITLES = { "Vue dâ€™ensemble", "Vols", "Commandes", "Remise des colis",
+            "Planning", "Suivi des envois", "Finances", "Clients", "Propositions", "Supervision", "ParamÃ¨tres" };
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LinearLayout root, header, nav, homeContent;
@@ -150,7 +151,7 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.setDownloadListener((url,userAgent,disposition,mime,length) ->
             new AlertDialog.Builder(this).setTitle("Export de document")
-                .setMessage("Pour télécharger ou imprimer ce document, ouvre la gestion sur le site sécurisé.")
+                .setMessage("Pour tÃ©lÃ©charger ou imprimer ce document, ouvre la gestion sur le site sÃ©curisÃ©.")
                 .setPositiveButton("Ouvrir", (d,w) -> external(ORIGIN+currentRoute))
                 .setNegativeButton("Annuler",null).show());
         web.setWebViewClient(new WebViewClient() {
@@ -180,12 +181,12 @@ public final class MainActivity extends Activity {
                 if (request.isForMainFrame() && webMode) {
                     String retry=currentUrl;
                     view.stopLoading();
-                    showWebError("Impossible de charger cet écran.",retry);
+                    showWebError("Impossible de charger cet Ã©cran.",retry);
                 }
             }
             @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error) {
                 handler.cancel();
-                if(webMode) showWebError("La connexion sécurisée n’a pas pu être établie.",currentUrl);
+                if(webMode) showWebError("La connexion sÃ©curisÃ©e nâ€™a pas pu Ãªtre Ã©tablie.",currentUrl);
             }
         });
     }
@@ -196,13 +197,13 @@ public final class MainActivity extends Activity {
     private String path(Uri u){String p=u.getPath();return p==null?"/":p;}
     private boolean isDashboard(String p){for(String route:ROUTES) if(route.equals(p)) return true;return false;}
     private boolean handleNavigation(Uri uri) {
-        if(!trusted(uri)) { Toast.makeText(this,"Lien externe bloqué",Toast.LENGTH_SHORT).show();return true; }
+        if(!trusted(uri)) { Toast.makeText(this,"Lien externe bloquÃ©",Toast.LENGTH_SHORT).show();return true; }
         String p=path(uri);
         if(p.equals(HOME)){showHome();return true;}
         if(p.equals(LOGIN)||isDashboard(p)) return false;
         if(p.equals("/connexion")||p.equals("/mon-compte")){showLogin();return true;}
         if(p.equals("/mot-de-passe-oublie")){external(ORIGIN+p);return true;}
-        Toast.makeText(this,"Lien hors de l’administration",Toast.LENGTH_SHORT).show();return true;
+        Toast.makeText(this,"Lien hors de lâ€™administration",Toast.LENGTH_SHORT).show();return true;
     }
     private void external(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
@@ -216,7 +217,7 @@ public final class MainActivity extends Activity {
     private void updateChrome() {
         int index=0;for(int i=0;i<ROUTES.length;i++)if(ROUTES[i].equals(currentRoute))index=i;
         title.setText(currentRoute.equals(HOME)?"SIRAJ ORIENT":TITLES[index]);
-        subtitle.setText(currentRoute.equals(HOME)?"Administration":"Siraj Orient · Administration");
+        subtitle.setText(currentRoute.equals(HOME)?"Administration":"Siraj Orient Â· Administration");
         action.removeAllViews();action.addView(new NavIcon(currentRoute.equals(HOME+"/retrait")?"scan":"refresh",WHITE),new LinearLayout.LayoutParams(dp(23),dp(23)));
         action.setContentDescription(currentRoute.equals(HOME+"/retrait")?"Scanner un QR code":"Actualiser");
         int tabIndex=index<4?index:4;
@@ -248,7 +249,7 @@ public final class MainActivity extends Activity {
         generation++; webMode=false; navigatingLogin=false; loadingHome=false;
         web.setVisibility(View.GONE);home.setVisibility(View.VISIBLE);
         homeContent.removeAllViews();add(homeContent,text(message,18,INK,true),10);
-        add(homeContent,button("Réessayer",() -> { if(retry.equals(ORIGIN+LOGIN))showLogin();else loadWeb(retry,currentRoute); }),15);
+        add(homeContent,button("RÃ©essayer",() -> { if(retry.equals(ORIGIN+LOGIN))showLogin();else loadWeb(retry,currentRoute); }),15);
         add(homeContent,button("Accueil",this::showHome),10);
     }
     private void showHome() {
@@ -261,7 +262,7 @@ public final class MainActivity extends Activity {
         ProgressBar p=new ProgressBar(this);p.setIndeterminateTintList(ColorStateList.valueOf(BLUE));
         LinearLayout.LayoutParams progress=new LinearLayout.LayoutParams(dp(32),dp(32));progress.gravity=Gravity.CENTER_HORIZONTAL;progress.topMargin=dp(84);
         homeContent.addView(p,progress);
-        TextView loading=text("Connexion à Siraj Orient…",14,MUTED,false);loading.setGravity(Gravity.CENTER);add(homeContent,loading,15);
+        TextView loading=text("Connexion Ã  Siraj Orientâ€¦",14,MUTED,false);loading.setGravity(Gravity.CENTER);add(homeContent,loading,15);
         String cookie=CookieManager.getInstance().getCookie(ORIGIN);
         executor.execute(() -> {
             try {
@@ -270,16 +271,16 @@ public final class MainActivity extends Activity {
                     if(destroyed||run!=generation)return;
                     loadingHome=false;applyCookies(response);
                     if(response.code==401||response.code==403){showLogin();return;}
-                    if(response.code!=200){homeError("Impossible de charger vos données.");return;}
+                    if(response.code!=200){homeError("Impossible de charger vos donnÃ©es.");return;}
                     try{renderHome(new JSONObject(response.body));}
-                    catch(Exception e){homeError("Données indisponibles. Actualisez la page.");}
+                    catch(Exception e){homeError("DonnÃ©es indisponibles. Actualisez la page.");}
                 });
-            }catch(Exception ex){handler.post(() -> {if(!destroyed&&run==generation){loadingHome=false;homeError("Connexion indisponible. Vérifiez votre accès Internet.");}});}
+            }catch(Exception ex){handler.post(() -> {if(!destroyed&&run==generation){loadingHome=false;homeError("Connexion indisponible. VÃ©rifiez votre accÃ¨s Internet.");}});}
         });
     }
     private void homeError(String message) {
         homeContent.removeAllViews();add(homeContent,text(message,18,INK,true),25);
-        add(homeContent,button("Réessayer",this::showHome),15);
+        add(homeContent,button("RÃ©essayer",this::showHome),15);
         add(homeContent,button("Se connecter",this::showLogin),10);
     }
     private static class Response {
@@ -318,7 +319,7 @@ public final class MainActivity extends Activity {
         add(homeContent,text(dateFormat.format(new Date()),13,MUTED,false),5);
 
         LinearLayout hero=vertical(NAVY);hero.setBackground(shape(NAVY,20,0));hero.setPadding(dp(19),dp(18),dp(19),dp(18));
-        add(hero,text("Capacité disponible",14,0xffc1d1f0,false),0);
+        add(hero,text("CapacitÃ© disponible",14,0xffc1d1f0,false),0);
         TextView available=text(data.getInt("available_kg")+" kg",34,WHITE,true);add(hero,available,7);
         int percent=data.getInt("fill_percent");
         LinearLayout capacity=horizontal(Color.TRANSPARENT);capacity.setGravity(Gravity.CENTER_VERTICAL);
@@ -327,7 +328,7 @@ public final class MainActivity extends Activity {
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgress(percent);bar.setMax(100);
         bar.setProgressTintList(ColorStateList.valueOf(0xff75b5ff));bar.setProgressBackgroundTintList(ColorStateList.valueOf(0xff385578));
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(7));barParams.topMargin=dp(10);hero.addView(bar,barParams);
-        add(hero,text("Capacité des prochains départs : "+data.getInt("capacity_kg")+" kg",12,0xffc1d1f0,false),12);
+        add(hero,text("CapacitÃ© des prochains dÃ©parts : "+data.getInt("capacity_kg")+" kg",12,0xffc1d1f0,false),12);
         hero.setOnClickListener(v -> go(HOME+"/vols"));
         add(homeContent,hero,18);
 
@@ -336,7 +337,7 @@ public final class MainActivity extends Activity {
         tile(row1,"Vols actifs",String.valueOf(data.getInt("active_flights")),"plane",HOME+"/vols");
         add(homeContent,row1,12);
         LinearLayout row2=horizontal(Color.TRANSPARENT);
-        tile(row2,"Kilos réservés",data.getInt("reserved_kg")+" kg","weight",HOME+"/vols");
+        tile(row2,"Kilos rÃ©servÃ©s",data.getInt("reserved_kg")+" kg","weight",HOME+"/vols");
         tile(row2,"Clients",String.valueOf(data.getInt("customers_count")),"person",HOME+"/clients");
         add(homeContent,row2,10);
 
@@ -346,25 +347,25 @@ public final class MainActivity extends Activity {
         shortcut(shortcuts,"Suivi","pin",()->go(HOME+"/suivi"));
         shortcut(shortcuts,"Finances","wallet",()->go(HOME+"/finances"));
         add(homeContent,shortcuts,11);
-        sectionTitle("Prochains départs","Voir tout",()->go(HOME+"/vols"));
+        sectionTitle("Prochains dÃ©parts","Voir tout",()->go(HOME+"/vols"));
         JSONArray flights=data.optJSONArray("upcoming");
-        if(flights==null||flights.length()==0) add(homeContent,empty("Aucun départ programmé"),10);
+        if(flights==null||flights.length()==0) add(homeContent,empty("Aucun dÃ©part programmÃ©"),10);
         else for(int i=0;i<flights.length();i++){
             JSONObject f=flights.optJSONObject(i);if(f==null)continue;
             LinearLayout card=card();
             LinearLayout top=horizontal(Color.TRANSPARENT);top.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout words=vertical(Color.TRANSPARENT);
-            words.addView(text(f.optString("departure_airport")+"  →  "+f.optString("arrival_airport"),18,INK,true));
-            add(words,text(f.optString("airline")+" · "+f.optString("flight_number"),12,MUTED,false),5);
+            words.addView(text(f.optString("departure_airport")+"  â†’  "+f.optString("arrival_airport"),18,INK,true));
+            add(words,text(f.optString("airline")+" Â· "+f.optString("flight_number"),12,MUTED,false),5);
             top.addView(words,new LinearLayout.LayoutParams(0,-2,1));
             TextView availableLabel=text(f.optInt("available_kg")+" kg",14,BLUE,true);top.addView(availableLabel);
             card.addView(top);
             add(card,text(formatDate(f.optString("departure_at")),12,MUTED,false),10);
             card.setOnClickListener(v->go(HOME+"/vols"));add(homeContent,card,8);
         }
-        sectionTitle("Dernières commandes","Voir tout",()->go(HOME+"/commandes"));
+        sectionTitle("DerniÃ¨res commandes","Voir tout",()->go(HOME+"/commandes"));
         JSONArray orders=data.optJSONArray("recent_orders");
-        if(orders==null||orders.length()==0)add(homeContent,empty("Aucune commande enregistrée"),10);
+        if(orders==null||orders.length()==0)add(homeContent,empty("Aucune commande enregistrÃ©e"),10);
         else for(int i=0;i<orders.length();i++){
             JSONObject o=orders.optJSONObject(i);if(o==null)continue;
             LinearLayout card=card();LinearLayout top=horizontal(Color.TRANSPARENT);top.setGravity(Gravity.CENTER_VERTICAL);
@@ -379,7 +380,7 @@ public final class MainActivity extends Activity {
     private String formatDate(String value){
         try{
             java.time.Instant instant=java.time.Instant.parse(value);
-            return instant.atZone(java.time.ZoneId.of("Asia/Riyadh")).format(java.time.format.DateTimeFormatter.ofPattern("d MMM · HH:mm 'Médine'",Locale.FRANCE));
+            return instant.atZone(java.time.ZoneId.of("Asia/Riyadh")).format(java.time.format.DateTimeFormatter.ofPattern("d MMM Â· HH:mm 'MÃ©dine'",Locale.FRANCE));
         }catch(Exception ignored){return value;}
     }
     private String money(long cents,String currency){
@@ -387,12 +388,12 @@ public final class MainActivity extends Activity {
         catch(Exception e){return String.format(Locale.FRANCE,"%.2f",cents/100.0);}
     }
     private String orderStatus(String status){
-        switch(status){case "paid":return "Payée";case "confirmed":return "Réceptionnée";case "in_transit":return "En transport";case "completed":return "Terminée";case "pending":return "En attente";case "cancelled":return "Annulée";case "refunded":return "Remboursée";case "expired":return "Expirée";case "failed":return "Échouée";default:return status;}
+        switch(status){case "paid":return "PayÃ©e";case "confirmed":return "RÃ©ceptionnÃ©e";case "in_transit":return "En transport";case "completed":return "TerminÃ©e";case "pending":return "En attente";case "cancelled":return "AnnulÃ©e";case "refunded":return "RemboursÃ©e";case "expired":return "ExpirÃ©e";case "failed":return "Ã‰chouÃ©e";default:return status;}
     }
     private void sectionTitle(String label,String link,Runnable run) {
         LinearLayout row=horizontal(Color.TRANSPARENT);row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(text(label,18,INK,true),new LinearLayout.LayoutParams(0,-2,1));
-        if(link!=null){TextView more=text(link+"  ›",13,BLUE,true);more.setPadding(dp(8),dp(8),0,dp(8));more.setOnClickListener(v->run.run());row.addView(more);}
+        if(link!=null){TextView more=text(link+"  â€º",13,BLUE,true);more.setPadding(dp(8),dp(8),0,dp(8));more.setOnClickListener(v->run.run());row.addView(more);}
         add(homeContent,row,23);
     }
     private void tile(LinearLayout row,String label,String value,String kind,String route){
@@ -409,16 +410,16 @@ public final class MainActivity extends Activity {
     }
     private void more(){
         if(!authorized)return;
-        final String[] options={"Planning","Suivi des envois","Finances","Clients","Propositions","Supervision","Paramètres","Déconnexion"};
+        final String[] options={"Planning","Suivi des envois","Finances","Clients","Propositions","Supervision","ParamÃ¨tres","DÃ©connexion"};
         new AlertDialog.Builder(this).setTitle("Gestion").setItems(options,(d,i)->{
             if(i==options.length-1)logout();else go(ROUTES[i+4]);
         }).setNegativeButton("Fermer",null).show();
     }
     private void logout() {
-        new AlertDialog.Builder(this).setTitle("Déconnexion").setMessage("Fermer la session administrateur sur ce téléphone ?")
-            .setNegativeButton("Annuler",null).setPositiveButton("Déconnexion",(d,w)->{
+        new AlertDialog.Builder(this).setTitle("DÃ©connexion").setMessage("Fermer la session administrateur sur ce tÃ©lÃ©phone ?")
+            .setNegativeButton("Annuler",null).setPositiveButton("DÃ©connexion",(d,w)->{
                 loggingOut=true;generation++;web.stopLoading();webMode=false;chrome(false);web.setVisibility(View.GONE);home.setVisibility(View.VISIBLE);
-                homeContent.removeAllViews();add(homeContent,text("Déconnexion…",17,INK,true),15);
+                homeContent.removeAllViews();add(homeContent,text("DÃ©connexionâ€¦",17,INK,true),15);
                 String cookie=CookieManager.getInstance().getCookie(ORIGIN);
                 executor.execute(()->{try{request("POST",cookie);}catch(Exception ignored){}
                     handler.post(()->{
@@ -451,7 +452,7 @@ public final class MainActivity extends Activity {
             else token="";
         }
         if(!validToken(token)||!authorized){Toast.makeText(this,"Bon de retrait non reconnu",Toast.LENGTH_LONG).show();return;}
-        // Le scan ouvre uniquement le contrôle administrateur : aucune remise automatique.
+        // Le scan ouvre uniquement le contrÃ´le administrateur : aucune remise automatique.
         loadWeb(ORIGIN+HOME+"/retrait?scan="+System.currentTimeMillis()+"#token="+token,HOME+"/retrait");
     }
     private boolean validToken(String value){return value.matches("(?i)[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}");}
