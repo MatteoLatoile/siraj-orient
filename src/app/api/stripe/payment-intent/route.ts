@@ -3,6 +3,18 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe/server";
 import { z } from "zod";
+import { isSameOrigin } from "@/lib/auth/request-origin";
+import { readLimitedJson, RequestBodyError } from "@/lib/security/request-body";
+
+const preparedPaymentSchema = z.object({
+  payment_id: z.string().uuid(),
+  order_id: z.string().uuid(),
+  amount_cents: z.number().int().positive().max(99999999),
+  currency: z.literal("EUR"),
+  expires_at: z.string().refine(value => Number.isFinite(Date.parse(value))),
+  stripe_payment_intent_id: z.string().regex(/^pi_[A-Za-z0-9]+$/).nullable()
+});
+
 
 const schema = z.object({
   orderId: z.string().uuid(),
@@ -10,7 +22,14 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Requête non autorisée." }, { status: 403 });
+  }
   try {
+    const parsed = schema.safeParse(await readLimitedJson(request));
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Commande invalide" }, { status: 400 });
+    }
     const supabase = await createClient();
 
     const { data: { user }, error: authError } =
@@ -23,16 +42,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsed = schema.safeParse(await request.json());
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Commande invalide" },
-        { status: 400 }
-      );
-    }
-
     const admin = createAdminClient();
+    const { data: allowed, error: limitError } = await admin.rpc(
+      "siraj_allow_payment_request", { p_customer_id: user.id }
+    );
+    if (limitError || typeof allowed !== "boolean") {
+      return NextResponse.json({ error: "Paiement temporairement indisponible." }, { status: 503 });
+    }
+    if (!allowed) {
+      return NextResponse.json({ error: "Trop de tentatives. Réessayez dans quelques minutes." },
+        { status: 429, headers: { "Retry-After": "300" } });
+    }
 
     const {
       data: accepted,
@@ -56,7 +76,7 @@ export async function POST(request: Request) {
 
     const stripe = getStripe();
 
-    const { data: payment, error } = await admin.rpc(
+    const { data: rawPayment, error } = await admin.rpc(
       "prepare_order_payment",
       {
         p_order_id: parsed.data.orderId,
@@ -64,11 +84,20 @@ export async function POST(request: Request) {
       }
     );
 
-    if (error || !payment) {
+    if (error || !rawPayment) {
       return NextResponse.json(
         { error: "Cette réservation ne peut plus être payée." },
         { status: 409 }
       );
+    }
+
+    const prepared = preparedPaymentSchema.safeParse(rawPayment);
+    if (!prepared.success || prepared.data.order_id !== parsed.data.orderId) {
+      throw new Error("Invalid payment preparation");
+    }
+    const payment = prepared.data;
+    if (Date.parse(payment.expires_at) <= Date.now()) {
+      return NextResponse.json({ error: "Votre réservation a expiré." }, { status: 409 });
     }
 
     const intent = payment.stripe_payment_intent_id
@@ -118,9 +147,8 @@ export async function POST(request: Request) {
     }
 
     if (
-      intent.status === "succeeded" ||
-      intent.status === "processing" ||
-      intent.status === "canceled" ||
+      !["requires_payment_method", "requires_confirmation", "requires_action"].includes(intent.status) ||
+      !intent.client_secret ||
       Date.parse(payment.expires_at) <= Date.now()
     ) {
       return NextResponse.json(
@@ -143,7 +171,10 @@ export async function POST(request: Request) {
     );
 
   } catch (error) {
-    console.error("PaymentIntent creation failed", error);
+    if (error instanceof RequestBodyError) {
+      return NextResponse.json({ error: "Requête invalide." }, { status: error.status });
+    }
+    console.error("PaymentIntent creation failed");
 
     return NextResponse.json(
       { error: "Impossible de préparer le paiement." },

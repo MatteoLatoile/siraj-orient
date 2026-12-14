@@ -14,6 +14,10 @@ export async function proxy(request: NextRequest) {
     target.search = request.nextUrl.search;
     return NextResponse.redirect(target, 307);
   }
+  // Server-to-server endpoints authenticate with signatures/secrets, not cookies.
+  if (/^\/api\/(?:stripe\/webhook|cron\/(?:expire-payments|notifications))$/.test(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

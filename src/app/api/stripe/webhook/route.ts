@@ -3,6 +3,11 @@ import { flushEmailQueue } from "@/lib/notifications/email";
 import { getStripe } from "@/lib/stripe/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type Stripe from "stripe";
+import { readLimitedBody, RequestBodyError } from "@/lib/security/request-body";
+import { z } from "zod";
+
+const uuid = z.string().uuid();
+
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
@@ -15,7 +20,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.text();
+  let body: string;
+  try {
+    body = await readLimitedBody(request, 1024 * 1024);
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid body" },
+      { status: error instanceof RequestBodyError ? error.status : 400 });
+  }
   const stripe = getStripe();
 
   let event: Stripe.Event;
@@ -40,10 +51,14 @@ export async function POST(request: Request) {
       const orderId = intent.metadata.order_id;
       const paymentId = intent.metadata.payment_id;
 
-      if (!orderId || !paymentId) {
+      if (!uuid.safeParse(orderId).success || !uuid.safeParse(paymentId).success) {
         return NextResponse.json({ received: true });
       }
 
+      if (intent.status !== "succeeded" || !Number.isSafeInteger(intent.amount_received) ||
+          intent.amount_received <= 0 || intent.amount_received !== intent.amount) {
+        throw new Error("Invalid payment amount or status");
+      }
       const admin = createAdminClient();
 
       const { data: payment, error: lookupError } = await admin
@@ -85,13 +100,17 @@ export async function POST(request: Request) {
       const incoming = event.data.object;
 
       if (
-        incoming.metadata.order_id &&
-        incoming.metadata.payment_id
+        uuid.safeParse(incoming.metadata.order_id).success &&
+        uuid.safeParse(incoming.metadata.payment_id).success
       ) {
         const current = await stripe.paymentIntents.retrieve(
           incoming.id
         );
 
+        if (current.metadata.order_id !== incoming.metadata.order_id ||
+            current.metadata.payment_id !== incoming.metadata.payment_id) {
+          throw new Error("Payment metadata mismatch");
+        }
         const status =
           current.status === "processing"
             ? "processing"
@@ -121,8 +140,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ received: true });
 
-  } catch (error) {
-    console.error("Stripe webhook processing failed", error);
+  } catch {
+    console.error("Stripe webhook processing failed", event.id, event.type);
 
     return NextResponse.json(
       { error: "Webhook processing failed" },

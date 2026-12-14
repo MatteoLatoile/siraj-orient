@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isSameOrigin } from "@/lib/auth/request-origin";
+import { readLimitedJson } from "@/lib/security/request-body";
 import { RECOVERY_COOKIE } from "@/lib/auth/recovery";
 
 export async function POST(request: Request) {
@@ -9,9 +10,9 @@ export async function POST(request: Request) {
     return NextResponse.json({error:"Requête non autorisée."},{status:403});
   }
   try {
-    const body = await request.json();
+    const body = await readLimitedJson(request) as {password?: unknown; confirm?: unknown} | null;
     const password = body?.password;
-    if(typeof password !== "string" || password.length < 8 || password.length > 128 || body.confirm !== password) {
+    if(typeof password !== "string" || password.length < 8 || password.length > 128 || body?.confirm !== password) {
       return NextResponse.json({error:"Les mots de passe doivent correspondre (8 caractères minimum)."},{status:400});
     }
     const jar = await cookies();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import styles from "./pickup.module.css";
+import { pickupToken } from "@/lib/security/pickup-token";
 
 type PickupResult = {
   state: "valid" | "success" | "used" | "invalid" | "unavailable";
@@ -41,7 +42,10 @@ async function pickupRequest(token: string, confirm: boolean) {
 
   if (error) throw error;
 
-  return data as PickupResult;
+  if (!data || !["valid", "success", "used", "invalid", "unavailable"].includes(data.state)) {
+    throw new Error("Invalid pickup response");
+  }
+  return { state: data.state, recipient_name: typeof data.recipient_name === "string" ? data.recipient_name : undefined } as PickupResult;
 }
 
 export default function PublicPickupPage() {
@@ -49,23 +53,24 @@ export default function PublicPickupPage() {
   const [state, setState] = useState<PageState>("loading");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
     async function load() {
-      const code = (
-        window.location.hash + window.location.search
-      ).match(
-        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-      )?.[0];
+      const code = pickupToken(window.location.hash, window.location.search);
 
       if (!code) {
         setState("invalid");
         return;
       }
 
+      // Keep the secret in the fragment, which is not sent in HTTP requests.
+      if (window.location.search || window.location.hash !== "#token=" + code) {
+        window.history.replaceState(null, "", window.location.pathname + "#token=" + code);
+      }
       setToken(code);
 
       try {
@@ -88,7 +93,8 @@ export default function PublicPickupPage() {
   }, []);
 
   async function confirmPickup() {
-    if (busy || !token || state !== "valid") return;
+    if (locked.current || !token || state !== "valid") return;
+    locked.current = true;
 
     setBusy(true);
     setError("");
@@ -101,6 +107,7 @@ export default function PublicPickupPage() {
     } catch {
       setError("Impossible de confirmer la remise. Réessayez.");
     } finally {
+      locked.current = false;
       setBusy(false);
     }
   }
