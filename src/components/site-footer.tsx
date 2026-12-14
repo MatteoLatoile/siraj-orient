@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { destinations } from "@/data/destinations";
 
 export default function SiteFooter() {
   return (
@@ -34,8 +35,8 @@ export default function SiteFooter() {
 
         <div className="footer-column">
           <h3>Destinations</h3>
-          <span>France · Belgique</span>
-          <span>Maroc · Algérie · Égypte</span>
+          <Link href="/destinations">Toutes les destinations</Link>
+          {destinations.map(d => <Link key={d.code} href={`/destinations/${d.slug}`}>{d.name}</Link>)}
         </div>
       </div>
 

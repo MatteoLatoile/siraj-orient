@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowUpRight, Mail, Headphones, PackageSearch, CircleHelp, ChevronRight } from "lucide-react";
 import styles from "./contact.module.css";
 
-export const metadata:Metadata={title:"Contact",description:"Contactez l’équipe Siraj Orient pour vos réservations, envois et propositions de bagages."};
+export const metadata = pageMetadata("/contact");
 export default function ContactPage(){
   return <main className={styles.page}>
     <div className={styles.intro}>

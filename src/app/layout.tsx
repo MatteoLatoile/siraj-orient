@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   },
   description: "Réservez vos kilos et suivez vos envois depuis Médine.",
   icons: { icon: "/logo.png" },
+  // New routes are private by default until explicitly opted into indexing.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

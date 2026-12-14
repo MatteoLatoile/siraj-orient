@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal-page";
 import { legalInformation as legal } from "@/lib/legal-information";
 
-export const metadata: Metadata = {
-  title: "Politique de confidentialité",
-  description: "Découvrez comment Siraj Orient utilise et protège les données de ses utilisateurs, notamment lors de la connexion Google.",
-  alternates: { canonical: "/politique-confidentialite" },
-};
+export const metadata = pageMetadata("/politique-confidentialite");
 
 export default function PrivacyPolicyPage() {
   return (

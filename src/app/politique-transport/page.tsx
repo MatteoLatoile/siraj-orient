@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Politique de transport | Siraj Orient",
-  description: "Conditions de transport, marchandises interdites et obligations des expediteurs."
-};
+export const metadata = pageMetadata("/politique-transport");
 
 export default function TransportPolicyPage() {
   return (

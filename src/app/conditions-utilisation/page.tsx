@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal-page";
 import { legalInformation as legal } from "@/lib/legal-information";
 
-export const metadata: Metadata = {
-  title: "Conditions d’utilisation",
-  description: "Règles d’utilisation du site, de votre compte, des réservations et du suivi Siraj Orient.",
-  alternates: { canonical: "/conditions-utilisation" },
-};
+export const metadata = pageMetadata("/conditions-utilisation");
 
 export default function TermsPage() {
   return (

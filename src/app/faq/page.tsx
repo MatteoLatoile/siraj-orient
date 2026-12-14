@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { Search, Plus, Minus } from "lucide-react";
@@ -46,22 +46,22 @@ const questions = [
   {
     category: "Paiement",
     question: "Quels moyens de paiement sont acceptés ?",
-    answer: "Le paiement par carte bancaire est prévu. Il sera disponible après l'activation du service de paiement."
+    answer: "Les moyens de paiement disponibles sont affichés lors du règlement de votre réservation."
   },
   {
     category: "Paiement",
     question: "Puis-je annuler une réservation ?",
-    answer: "Les conditions d'annulation et de remboursement seront précisées avant l'ouverture des réservations réelles."
+    answer: "Pour une demande d’annulation ou de remboursement, contactez l’assistance Siraj Orient avec votre référence de commande."
   },
   {
     category: "Suivi",
     question: "Comment suivre mon envoi ?",
-    answer: "Vous pourrez consulter les étapes de votre transport à l'aide de votre numéro de suivi."
+    answer: "Consultez les étapes de votre transport à l’aide de votre numéro de suivi sur la page Suivre un envoi."
   },
   {
     category: "Suivi",
     question: "La position de l'avion est-elle exacte ?",
-    answer: "La position affichée pourra être une estimation calculée à partir des horaires prévus. Elle ne constituera pas une localisation GPS en temps réel."
+    answer: "La position affichée est une estimation calculée à partir des horaires prévus, et non une localisation GPS en temps réel."
   },
   {
     category: "Suivi",
