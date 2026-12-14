@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import MobileTableLabels from "./mobile-table-labels";
 import { createClient } from "@/lib/supabase/server";
 import DashboardNav from "./dashboard-nav";
 import DashboardLoading from "./loading";
 import "./dashboard.css";
+import "./dashboard-native.css";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,8 +30,11 @@ async function AuthorizedDashboard({ children }: { children: React.ReactNode }) 
 
   if (profile?.role !== "admin") redirect("/mon-compte");
 
+  const native = (await headers()).get("user-agent")?.includes("SirajOrientAdmin/") ?? false;
+
   return (
-    <div className="dash-shell">
+    <div className={native ? "dash-shell dash-native" : "dash-shell"}>
+      {native && <MobileTableLabels/>}
       <DashboardNav/>
       <div className="dash-main">
         <header className="dash-topbar">

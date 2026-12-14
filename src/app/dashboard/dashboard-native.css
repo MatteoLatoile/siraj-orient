@@ -1,0 +1,36 @@
+body:has(.dash-native) .initial-loader { display:none!important; }
+.dash-native { display:block;min-height:100dvh;--dash-gap:14px;--dash-panel-padding:16px;background:#f3f6fc; }
+.dash-native > .dash-sidebar,.dash-native .dash-topbar {display:none!important}
+.dash-native .dash-content {max-width:100%;padding:18px 15px 24px;margin:0}
+.dash-native .dash-heading {align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.dash-native .dash-heading h1 {font-size:25px;letter-spacing:-.5px}
+.dash-native .dash-heading p {font-size:13px;line-height:1.45}
+.dash-native .dash-grid {grid-template-columns:1fr;gap:14px}
+.dash-native .dash-panel {border-radius:16px;box-shadow:0 4px 15px #10243e06}
+.dash-native .dash-stat {border-radius:14px}
+.dash-native .dash-primary,.dash-native .dash-secondary {min-height:46px;border-radius:10px}
+.dash-native .dash-table-scroll {overflow:visible}
+.dash-native .native-card-table {display:block;width:100%;min-width:0!important;margin:12px 0}
+.dash-native .native-card-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dash-native .native-card-table tbody {display:grid;gap:12px}
+.dash-native .native-card-table tbody tr {display:block;border:1px solid #e1e7ef;border-radius:12px;overflow:hidden;background:#fff;padding:5px 12px}
+.dash-native .native-card-table tbody td {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;max-width:none;min-width:0;white-space:normal;text-align:right;overflow-wrap:anywhere}
+.dash-native .native-card-table tbody td::before {content:attr(data-label);color:#64748b;font-size:12px;font-weight:500;text-align:left}
+.dash-native .native-card-table tbody td > * {max-width:100%;min-width:0!important}
+.dash-native .native-card-table tbody td small {margin-top:0}
+.dash-native .native-card-table .native-full-row td {display:block;text-align:center}
+.dash-native .native-card-table .native-full-row td::before {display:none}
+.dash-native .native-card-table .order-view-button {width:44px;height:44px}
+.dash-native .orders-toolbar,.dash-native .flight-admin-toolbar {gap:8px;flex-wrap:wrap}
+.dash-native .orders-toolbar > * {max-width:100%}
+.dash-native .flight-modal-overlay {padding:0;align-items:flex-end}
+.dash-native .flight-modal {max-width:none;width:100%;max-height:96dvh;border-radius:20px 20px 0 0}
+.dash-native .flight-modal-heading {position:sticky;top:0;background:#fff;z-index:2;padding:16px}
+.dash-native .flight-modal-heading button {min-height:40px;min-width:40px}
+.dash-native .flight-admin-form,.dash-native .order-detail-body {padding:16px}
+.dash-native .flight-form-grid {grid-template-columns:1fr}
+.dash-native input:not([type=checkbox]):not([type=radio]),.dash-native select,.dash-native textarea {font-size:16px;min-height:44px}
+.dash-native .flight-modal-footer {position:sticky;bottom:0;background:white;padding:12px 0}
+.dash-native .scan-panel {padding:16px}
+@media(min-width:650px){.dash-native .dash-content {padding:22px;max-width:900px;margin:0 auto}.dash-native .native-card-table tbody {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print {.dash-native .native-card-table thead{position:static;width:auto;height:auto;clip-path:none}.dash-native .native-card-table{display:table}.dash-native .native-card-table tbody{display:table-row-group}.dash-native .native-card-table tbody tr{display:table-row}.dash-native .native-card-table tbody td{display:table-cell}.dash-native .native-card-table tbody td::before{display:none}}
