@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requestOrigin, isSameOrigin } from "@/lib/auth/request-origin";
 import { setRecoveryCookie } from "@/lib/auth/recovery";
@@ -18,7 +18,7 @@ function screen(title: string, body: string, status = 200) {
 }
 
 function invalid() {
-  return screen("Lien invalide ou expirÃ©", '<p>Ce lien nâ€™est plus utilisable. Demandez un nouveau lien pour accÃ©der Ã  votre compte.</p><a class="button" href="/renvoyer-confirmation">Renvoyer lâ€™e-mail de confirmation</a><a class="secondary" href="/mot-de-passe-oublie">RÃ©initialiser mon mot de passe</a><br><a class="secondary" href="/connexion">Retour Ã  la connexion</a>', 400);
+  return screen("Lien invalide ou expiré", '<p>Ce lien n’est plus utilisable. Demandez un nouveau lien pour accéder à votre compte.</p><a class="button" href="/renvoyer-confirmation">Renvoyer l’e-mail de confirmation</a><a class="secondary" href="/mot-de-passe-oublie">Réinitialiser mon mot de passe</a><br><a class="secondary" href="/connexion">Retour à la connexion</a>', 400);
 }
 
 // A GET displays confirmation only; email-scanning robots cannot consume the token.
@@ -28,8 +28,8 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
   if (!safeToken.test(token) || (type !== "email" && type !== "recovery")) return invalid();
   const recovery = type === "recovery";
-  return screen(recovery ? "RÃ©initialiser votre mot de passe" : "Confirmer votre adresse e-mail",
-    `<p>${recovery ? "Continuez pour dÃ©finir un nouveau mot de passe." : "Validez votre adresse pour accÃ©der Ã  votre espace personnel."}</p><form method="post" action="/auth/confirm"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="${type}"><button type="submit">${recovery ? "Continuer" : "Confirmer mon adresse"}</button></form>`);
+  return screen(recovery ? "Réinitialiser votre mot de passe" : "Confirmer votre adresse e-mail",
+    `<p>${recovery ? "Continuez pour définir un nouveau mot de passe." : "Validez votre adresse pour accéder à votre espace personnel."}</p><form method="post" action="/auth/confirm"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="${type}"><button type="submit">${recovery ? "Continuer" : "Confirmer mon adresse"}</button></form>`);
 }
 
 export async function POST(request: Request) {
@@ -51,4 +51,3 @@ export async function POST(request: Request) {
     return invalid();
   }
 }
-
