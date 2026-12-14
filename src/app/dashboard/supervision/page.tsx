@@ -18,6 +18,10 @@ export default function Supervision() {
  const [report,setReport] = useState<Report|null>(null);
  const [error,setError] = useState(false);
  const [revision,setRevision] = useState(0);
+ const [mailBusy,setMailBusy]=useState(false);
+ const [mailNotice,setMailNotice]=useState('');
+ async function mailAction(action:string){setMailBusy(true);setMailNotice('');try{const r=await fetch('/api/admin/email-actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});if(!r.ok)throw Error();setMailNotice('Action traitée. Vérifiez la boîte administrateur et les alertes.');setRevision(v=>v+1);}catch{setMailNotice('Action impossible. Vérifiez la configuration.');}finally{setMailBusy(false);}}
+
  useEffect(() => {
    let active = true; let busy = false;
    const controller = new AbortController();
@@ -37,6 +41,7 @@ export default function Supervision() {
  },[revision]);
  return <>
    <div className="dash-heading"><div><h1>Supervision</h1><p>Les opérations nécessitant votre attention.</p></div><button className="dash-secondary" onClick={()=>setRevision(v=>v+1)}><RefreshCw size={18}/> Actualiser</button></div>
+   <section className="dash-panel" style={{padding:20,marginBottom:16}}><h2>E-mails</h2><button className="dash-secondary" disabled={mailBusy} onClick={()=>mailAction("test")}>Envoyer un test</button> <button className="dash-secondary" disabled={mailBusy} onClick={()=>mailAction("retry")}>Relancer les échecs récents</button><p role="status">{mailNotice}</p></section>
    {error && <p role="alert" className="auth-error">Actualisation impossible. Les derniers résultats peuvent être obsolètes.</p>}
    <p>{report ? 'Dernière vérification : '+new Date(report.checkedAt).toLocaleString('fr-FR',{timeZone:'Asia/Riyadh'})+' (Médine)' : 'Chargement des opérations…'}</p>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:16,marginTop:20}}>

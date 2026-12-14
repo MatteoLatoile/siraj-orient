@@ -1,4 +1,6 @@
 import "server-only";
+import { jsPDF } from "jspdf";
+import QRCode from "qrcode";
 import { OFFICIAL_ORIGIN } from "@/lib/app-origin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -22,7 +24,14 @@ function message(job:EmailJob) {
     case "payment":
       subject="Paiement confirmé – "+ref;title="Votre paiement est confirmé";
       lines=["Nous avons bien reçu votre paiement.", "Commande : "+ref,"Montant : "+new Intl.NumberFormat("fr-FR",{style:"currency",currency:String(p.currency||"EUR").toUpperCase()}).format(Number(p.total_cents)/100),"Retrouvez votre reçu de paiement et votre bon de retrait avec QR code dans votre espace personnel. Conservez le QR code confidentiel jusqu’à la remise."];
+      lines.push(...(Array.isArray(p.tracking_numbers)?p.tracking_numbers.map(n=>"Numéro de suivi : "+String(n)):[]));
       cta="Consulter ma commande";break;
+    case "delay": title="Retard signalé";subject=title+" – "+ref;lines=["Commande : "+ref,"Vol : "+String(p.flight_number),"Les horaires peuvent évoluer."];path="/tracking";cta="Suivre mon colis";break;
+    case "refund": title="Remboursement enregistré";subject=title+" – "+ref;lines=["Commande : "+ref,"Votre remboursement a été enregistré. Le délai bancaire peut varier."];break;
+    case "abandoned": title="Votre réservation vous attend";subject=title;lines=["Commande : "+ref,"Si vous souhaitez poursuivre, vérifiez la disponibilité dans votre compte."];break;
+    case "admin_sale": title="Nouvelle vente";subject=title+" – "+ref;lines=["Commande : "+ref,"Montant : "+String(Number(p.total_cents)/100)+" "+String(p.currency)];path="/dashboard/commandes";cta="Voir les commandes";break;
+    case "admin_offer": title="Nouvelle proposition";subject=title;lines=["Vol : "+String(p.flight_number),String(p.departure_airport)+" → "+String(p.arrival_airport),String(p.capacity_kg)+" kg"];path="/dashboard/propositions";cta="Voir les propositions";break;
+    case "test": title="Test Siraj Orient";subject=title;lines=["Votre système d’envoi est opérationnel."];break;
     case "shipment":
       title=labels[String(p.status)]||"Mise à jour de votre envoi";subject=title+" – "+ref;
       lines=["Commande : "+ref,"Numéro de suivi : "+String(p.tracking_number||""),"Statut : "+title];
@@ -48,6 +57,8 @@ export async function processEmailQueue(withReminders=false) {
   if(!key)return {skipped:true,sent:0,errors:0};
   const db=createAdminClient();
   if(withReminders){
+    const {error: abandonedError}=await db.rpc("siraj_v19_abandoned");
+    if(abandonedError) throw Error("Abandoned queue unavailable");
     const {error}=await db.rpc("enqueue_siraj_reminders");
     if(error) throw Error("Reminder queue unavailable");
   }
@@ -67,8 +78,30 @@ export async function processEmailQueue(withReminders=false) {
       }
       // Restrict bursts. Resend deduplicates retries by job ID.
       await new Promise(resolve => setTimeout(resolve, 650));
+      if(job.kind==="abandoned") {
+        const {data:o,error:e}=await db.from("orders").select("status,expires_at,payments(status)").eq("id",String(job.payload.order_id)).single();
+        if(e) throw e;
+        if(o.status!=="pending" || Date.parse(o.expires_at)<=Date.now() || (o.payments||[]).some((p:{status:string})=>["processing","succeeded"].includes(p.status))) {
+          await db.from("email_outbox").update({status:"failed",last_error:"Reminder no longer relevant",claim_token:null,locked_until:null}).eq("id",job.id).eq("claim_token",job.claim_token); skipped++;continue;
+        }
+      }
+      const attachments:{filename:string;content:string}[]=[];
+      if(job.kind==="payment") {
+        const {data:o,error:e}=await db.from("orders").select("id,status,order_number,total_cents,currency").eq("order_number",String(job.payload.order_number)).eq("sender_email",job.recipient).single();
+        if(e||!o) throw Error("Order unavailable");
+        if(!["paid","confirmed","in_transit","completed"].includes(o.status)) throw Error("Order not eligible");
+        const {data:passes,error:pe}=await db.rpc("siraj_email_passes",{p_order:o.id});
+        if(pe||!Array.isArray(passes)||!passes.length||passes.some(p=>!p.pickup_token)) throw Error("Pickup passes unavailable");
+        job.payload.tracking_numbers=passes.map(p=>p.tracking_number);
+        const receipt=new jsPDF();receipt.setFontSize(22);receipt.text("SirajOrient - Recu de paiement",15,25);receipt.setFontSize(12);receipt.text(["Commande : "+o.order_number,"Montant paye : "+(o.total_cents/100).toFixed(2)+" "+o.currency,"Ce document est un recu, non une facture fiscale."],15,45);
+        attachments.push({filename:"recu.pdf",content:Buffer.from(receipt.output("arraybuffer")).toString("base64")});
+        const pdf=new jsPDF();
+        for(let i=0;i<passes.length;i++){const p=passes[i];if(i)pdf.addPage();pdf.setFontSize(22);pdf.text("SirajOrient - Bon de retrait",15,25);pdf.setFontSize(12);pdf.text(["Commande : "+o.order_number,"Suivi : "+p.tracking_number,"A presenter uniquement au moment du retrait."],15,45);const qr=await QRCode.toDataURL(BASE+"/retrait#token="+encodeURIComponent(p.pickup_token),{width:600,margin:4});pdf.addImage(qr,"PNG",45,75,120,120);}
+        attachments.push({filename:"bon-de-retrait.pdf",content:Buffer.from(pdf.output("arraybuffer")).toString("base64")});
+      }
       const body=message(job);
-      const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"siraj/"+job.id},body:JSON.stringify({from:FROM,to:[job.recipient],reply_to:"support@siraj-orient.com",...body}),signal:AbortSignal.timeout(8000)});
+      const recipient=job.kind.startsWith("admin_")||job.kind==="test" ? (process.env.SIRAJ_ADMIN_EMAIL||"matteo.padalinoba@gmail.com") : job.recipient;
+      const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"siraj/"+job.id},body:JSON.stringify({from:FROM,to:[recipient],attachments,reply_to:"support@siraj-orient.com",...body}),signal:AbortSignal.timeout(8000)});
       if(!r.ok)throw Error("Resend HTTP "+r.status);
       const result=await r.json() as {id?:string};
       if(!result.id)throw Error("Missing provider ID");
