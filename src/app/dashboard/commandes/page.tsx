@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search, Package, Plane, UserRound, Phone,
-  Mail, X, Eye, LoaderCircle, ArrowRight,
+  Mail, X, LoaderCircle, ArrowRight, Check, MapPin, QrCode,
   CreditCard, ChevronLeft, ChevronRight
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
+import styles from "./shipment-status.module.css";
 
 type Order = {
   id: string;
@@ -86,6 +87,110 @@ const shipmentStatuses: Record<string, string> = {
   cancelled: "Annulé"
 };
 
+const shipmentSteps = [
+  ["awaiting_dropoff", "En attente de dépôt"],
+  ["received", "Réceptionné"],
+  ["in_transit", "En transport"],
+  ["landed", "Arrivé à destination"],
+  ["ready_for_pickup", "Prêt au retrait"],
+  ["delivered", "Remis"]
+] as const;
+
+const nextStatuses: Record<string, string> = {
+  awaiting_dropoff: "received",
+  received: "in_transit",
+  in_transit: "landed",
+  landed: "ready_for_pickup"
+};
+
+const activeOrderStatuses = ["paid", "confirmed", "in_transit"];
+
+function ShipmentStatusControl({
+  shipment, orderStatus, busy, onAdvance
+}: {
+  shipment: Shipment;
+  orderStatus: string;
+  busy: boolean;
+  onAdvance: (shipment: Shipment, next: string, location: string) => Promise<void>;
+}) {
+  const next = nextStatuses[shipment.status];
+  const active = activeOrderStatuses.includes(orderStatus);
+  const current = shipmentSteps.findIndex(([value]) => value === shipment.status);
+  const [location, setLocation] = useState("");
+  const [target, setTarget] = useState(next || "");
+
+  return (
+    <section className={styles.control} aria-label="Modifier le statut du colis">
+      <div className={styles.controlHeading}>
+        <h4><MapPin size={17}/> Suivi et statut du colis</h4>
+        <span className={`order-status order-status-${shipment.status}`}>
+          {shipmentStatuses[shipment.status] || shipment.status}
+        </span>
+      </div>
+
+      <div className={styles.identity}>
+        <strong>{shipment.recipient_name}</strong>
+        <span>{shipment.tracking_number}</span>
+      </div>
+
+      {current >= 0 && (
+        <ol className={styles.steps} aria-label="Étapes du transport">
+          {shipmentSteps.map(([value, label], index) => (
+            <li key={value} className={index === current ? styles.current : index < current ? styles.done : styles.future}
+              aria-current={index === current ? "step" : undefined}>
+              <span className={styles.stepDot}>
+                {index < current ? <Check size={13} strokeWidth={3}/> : index + 1}
+              </span>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {active && next ? (
+        <form className={styles.form} onSubmit={e => {
+          e.preventDefault();
+          if (target === next && !busy) void onAdvance(shipment, next, location);
+        }}>
+          <label>
+            Nouveau statut
+            <select value={target} disabled={busy} onChange={e => setTarget(e.target.value)}>
+              <option value="">Sélectionner une étape</option>
+              {shipmentSteps.slice(1, -1).map(([value]) => (
+                <option key={value} value={value} disabled={value !== next}>
+                  {shipmentStatuses[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Lieu (facultatif)
+            <input value={location} disabled={busy} maxLength={200}
+              onChange={e => setLocation(e.target.value)} placeholder="Ex. Aéroport de Médine"/>
+          </label>
+          <button className="dash-primary" type="submit" disabled={busy || target !== next}>
+            <Check size={18}/> Enregistrer le statut
+          </button>
+          <small className={styles.hint}><Mail size={15}/> Une notification e-mail est prévue pour chaque étape enregistrée.</small>
+        </form>
+      ) : shipment.status === "ready_for_pickup" && active ? (
+        <div className={styles.notice}>
+          <QrCode size={20}/>
+          <div>
+            <strong>En attente de remise au destinataire</strong>
+            <small>Scannez le QR code du bon de retrait pour confirmer la remise finale.</small>
+            <Link href="/dashboard/retrait" className={styles.pickupLink}>Remise des colis <ArrowRight size={16}/></Link>
+          </div>
+        </div>
+      ) : current < 0 || shipment.status !== "delivered" ? (
+        <small className={styles.hint}>Aucune modification disponible pour cette commande.</small>
+      ) : (
+        <div className={styles.notice}><Check size={20}/><strong>Remise confirmée au destinataire.</strong></div>
+      )}
+    </section>
+  );
+}
+
 function money(cents: number, currency = "EUR") {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
@@ -130,6 +235,10 @@ export default function OrdersPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState("");
   const [detailError, setDetailError] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [statusSuccess, setStatusSuccess] = useState("");
+  const [saving, setSaving] = useState(false);
+  const savingLock = useRef(false);
 
   const selectedId = selected?.id;
 
@@ -243,7 +352,39 @@ export default function OrdersPage() {
     return () => { active = false; };
   }, [selectedId, revision]);
 
+  async function advanceShipment(shipment: Shipment, next: string, location: string) {
+    if (savingLock.current || detailLoading || detailError || !selected ||
+        !activeOrderStatuses.includes(selected.status) ||
+        nextStatuses[shipment.status] !== next) return;
+
+    savingLock.current = true;
+    setSaving(true);
+    setStatusError("");
+    setStatusSuccess("");
+
+    try {
+      const { error } = await createClient().rpc("advance_shipment", {
+        p_shipment_id: shipment.id,
+        p_status: next,
+        p_location: location.trim() || null
+      });
+      if (error) throw error;
+      setStatusSuccess(`${shipment.tracking_number} : ${shipmentStatuses[next]}. Statut enregistré.`);
+      setDetailLoading(true);
+      setRevision(r => r + 1);
+    } catch {
+      setStatusError("Impossible de modifier le statut. Actualisez la commande avant de réessayer.");
+      setDetailLoading(true);
+      setRevision(r => r + 1);
+    } finally {
+      savingLock.current = false;
+      setSaving(false);
+    }
+  }
+
   function openOrder(order: Order) {
+    setStatusSuccess("");
+    setStatusError("");
     setItems([]);
     setPayment(null);
     setDetailError("");
@@ -321,7 +462,7 @@ export default function OrdersPage() {
                   <th>Date</th>
                   <th>Montant</th>
                   <th>Statut</th>
-                  <th>Détails</th>
+                  <th>Gestion des colis</th>
                 </tr>
               </thead>
               <tbody>
@@ -339,11 +480,10 @@ export default function OrdersPage() {
                     <td><Status status={order.status}/></td>
                     <td>
                       <button
-                        className="order-view-button"
+                        className={styles.manageButton}
                         onClick={() => openOrder(order)}
-                        aria-label="Voir la commande"
                       >
-                        <Eye size={18}/>
+                        <Package size={17}/> Gérer les colis
                       </button>
                     </td>
                   </tr>
@@ -389,10 +529,11 @@ export default function OrdersPage() {
             <div className="flight-modal-heading">
               <div>
                 <h2>{selected.order_number}</h2>
-                <p>{date(selected.created_at)}</p>
+                <p>Gestion des colis · {date(selected.created_at)}</p>
               </div>
               <button
                 onClick={() => setSelected(null)}
+                disabled={saving}
                 aria-label="Fermer"
               >
                 <X size={24}/>
@@ -408,33 +549,19 @@ export default function OrdersPage() {
                 <Status status={selected.status}/>
               </div>
 
-              <section className="order-detail-section">
-                <h3><UserRound size={19}/> Expéditeur</h3>
-                <p><strong>{selected.sender_name}</strong></p>
-                <p><Mail size={15}/>{selected.sender_email}</p>
-                <p><Phone size={15}/>{selected.sender_phone}</p>
-              </section>
-
-              {detailError && <div className="auth-error">{detailError}</div>}
+              {detailError && <div className="auth-error" role="alert">{detailError}
+                <button className="dash-secondary" disabled={detailLoading} onClick={() => setRevision(r => r + 1)}>Réessayer</button>
+              </div>}
+              {statusSuccess && <div role="status" className={styles.success}><Check size={18}/>{statusSuccess}</div>}
+              {statusError && <div role="alert" className="auth-error">{statusError}</div>}
 
               {detailLoading ? (
                 <div className="dash-empty">
                   <LoaderCircle className="dash-spin" size={26}/>
                 </div>
-              ) : (
+              ) : detailError ? null : (
                 <>
-                  <section className="order-detail-section">
-                    <h3><CreditCard size={19}/> Paiement</h3>
-                    <p>
-                      {payment?.status === "succeeded"
-                        ? `Paiement reçu : ${money(payment.amount_cents,payment.currency)}`
-                        : payment?.status === "refunded"
-                          ? "Paiement remboursé"
-                          : "Paiement non confirmé"}
-                    </p>
-                    {payment?.paid_at && <p>{date(payment.paid_at)}</p>}
-                  </section>
-
+                  {!items.length && <p>Aucun colis associé à cette commande.</p>}
                   {items.map((item,index) => {
                     const flight = asArray(item.flights)[0];
 
@@ -461,8 +588,16 @@ export default function OrdersPage() {
                           <strong>{money(item.subtotal_cents,selected.currency)}</strong>
                         </div>
 
+                        {!asArray(item.shipments).length && <p>Aucun colis associé à cet envoi.</p>}
                         {asArray(item.shipments).map(shipment => (
                           <div className="shipment-details" key={shipment.id}>
+                            <ShipmentStatusControl
+                              key={shipment.id + ":" + shipment.status}
+                              shipment={shipment}
+                              orderStatus={selected.status}
+                              busy={saving || detailLoading}
+                              onAdvance={advanceShipment}
+                            />
                             <h4>Destinataire</h4>
                             <p>{shipment.recipient_name}</p>
                             <p><Phone size={15}/>{shipment.recipient_phone}</p>
@@ -474,16 +609,7 @@ export default function OrdersPage() {
                               Valeur déclarée : {money(shipment.declared_value_cents || 0)}
                             </p>
 
-                            <h4>Numéro de suivi</h4>
-                            <div className="tracking-reference">
-                              {shipment.tracking_number}
-                            </div>
-
-                            <h4>Statut de l’envoi</h4>
-                            <span className={`order-status order-status-${shipment.status}`}>
-                              {shipmentStatuses[shipment.status]}
-                            </span>
-
+                            <h4>Historique du colis</h4>
                             <div className="order-timeline">
                               {[...(shipment.tracking_events || [])]
                                 .sort((a,b) => Date.parse(a.created_at)-Date.parse(b.created_at))
@@ -498,22 +624,30 @@ export default function OrdersPage() {
                                   </div>
                                 ))}
                             </div>
-
-                            {["paid","confirmed","in_transit","completed"].includes(selected.status) && (
-                              <div className="shipment-action">
-                                <Link
-                                  href={`/dashboard/suivi?suivi=${encodeURIComponent(shipment.tracking_number)}`}
-                                  className="dash-secondary"
-                                >
-                                  Gérer le suivi <ArrowRight size={18}/>
-                                </Link>
-                              </div>
-                            )}
                           </div>
                         ))}
                       </section>
                     );
                   })}
+                  <section className="order-detail-section">
+                    <h3><UserRound size={19}/> Expéditeur</h3>
+                    <p><strong>{selected.sender_name}</strong></p>
+                    <p><Mail size={15}/>{selected.sender_email}</p>
+                    <p><Phone size={15}/>{selected.sender_phone}</p>
+                  </section>
+
+                  <section className="order-detail-section">
+                    <h3><CreditCard size={19}/> Paiement</h3>
+                    <p>
+                      {payment?.status === "succeeded"
+                        ? `Paiement reçu : ${money(payment.amount_cents,payment.currency)}`
+                        : payment?.status === "refunded"
+                          ? "Paiement remboursé"
+                          : "Paiement non confirmé"}
+                    </p>
+                    {payment?.paid_at && <p>{date(payment.paid_at)}</p>}
+                  </section>
+
                 </>
               )}
             </div>
