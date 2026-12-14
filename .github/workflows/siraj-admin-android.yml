@@ -20,6 +20,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Install Android SDK tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
       - name: Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build release APK
@@ -39,7 +43,7 @@ jobs:
             echo "::error::Renseigner les deux secrets de signature."
             exit 1
           else
-            echo "::warning::Clé temporaire : cette version est installable, mais une future mise à jour nécessitera de désinstaller l’ancienne application."
+            echo "::warning::ClÃ© temporaire : cette version est installable, mais une future mise Ã  jour nÃ©cessitera de dÃ©sinstaller lâ€™ancienne application."
             KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
             echo "::add-mask::$KEYSTORE_PASSWORD"
             keytool -genkeypair -keystore "$KEY" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -alias siraj-admin -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Siraj Orient Admin"
